@@ -25,18 +25,18 @@
                 class="bg-[#e5bd65] px-4 py-2 text-[#173f35] transition hover:bg-[#f0d18a]">
                 Pesan tiket →
             </a>
+            <a href="/login" aria-label="Masuk" class="text-xl md:hidden">
+                <image src="{{ asset('images/login-icon.png') }}"
+                    alt="Logo Tadah Uwuk"
+                    class="h-10 w-10 object-cover">
+            </a>
+            <a href="/login" aria-label="Masuk"
+                class="hidden text-xl md:block">
+                <image src="{{ asset('images/login-icon.png') }}"
+                    alt="Logo Tadah Uwuk"
+                    class="h-10 w-10 object-cover">
+            </a>
         </div>
-        <a href="/login" aria-label="Masuk" class="text-xl md:hidden">
-            <image src="{{ asset('images/login-icon.png') }}"
-                alt="Logo Tadah Uwuk"
-                class="h-10 w-10 object-cover">
-        </a>
-        <a href="/login" aria-label="Masuk"
-            class="hidden text-xl md:block">
-            <image src="{{ asset('images/login-icon.png') }}"
-                alt="Logo Tadah Uwuk"
-                class="h-10 w-10 object-cover">
-        </a>
     </div>
 </nav>
 
