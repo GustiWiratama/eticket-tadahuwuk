@@ -5,40 +5,6 @@
 
 @section('content')
 
-<!-- NAVBAR -->
-<nav class="sticky top-0 z-50 bg-[#073d32] text-[#f5f0e6] shadow-sm">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <a href="#beranda" class="flex items-center gap-3">
-            <image src="{{ asset('images/logo-putih.png') }}"
-                alt="Logo Tadah Uwuk"
-                class="h-15 w-15 object-cover">
-            <span class="font-display text-2xl font-bold">Tadah Uwuk</span>
-        </a>
-        <div class="hidden items-center gap-7 text-lg md:flex">
-            <a href="#beranda" class="hover:text-[#e5bd65]">Beranda</a>
-            <a href="#informasi" class="hover:text-[#e5bd65]">Informasi</a>
-            <a href="#panduan" class="hover:text-[#e5bd65]">Panduan</a>
-            <a href="#agenda" class="hover:text-[#e5bd65]">Agenda</a>
-            <a href="#kontak" class="hover:text-[#e5bd65]">Kontak</a>
-
-            <a href="#tiket"
-                class="bg-[#e5bd65] px-4 py-2 text-[#173f35] transition hover:bg-[#f0d18a]">
-                Pesan tiket →
-            </a>
-            <a href="/login" aria-label="Masuk" class="text-xl md:hidden">
-                <image src="{{ asset('images/login-icon.png') }}"
-                    alt="Logo Tadah Uwuk"
-                    class="h-10 w-10 object-cover">
-            </a>
-            <a href="/login" aria-label="Masuk"
-                class="hidden text-xl md:block">
-                <image src="{{ asset('images/login-icon.png') }}"
-                    alt="Logo Tadah Uwuk"
-                    class="h-10 w-10 object-cover">
-            </a>
-        </div>
-    </div>
-</nav>
 
 <!-- HERO -->
 <section id="beranda"
