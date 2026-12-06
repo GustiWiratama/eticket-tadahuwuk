@@ -19,24 +19,31 @@
             <a href="{{ url('/') }}#kontak" class="hover:text-[#e5bd65]">Kontak</a>
 
             <!-- Tombol Tiket -->
-            <a href="{{ route('tiket.index') }}"
+            <a href="{{ route('tiket.create') }}"
                 class="bg-[#e5bd65] px-4 py-2 text-[#173f35] transition hover:bg-[#f0d18a]">
                 Pesan tiket →
             </a>
           
-            <!-- Icon Login Mobile -->
-            <a href="/login" aria-label="Masuk" class="text-xl md:hidden">
-                <img src="{{ asset('images/login-icon.png') }}"
-                    alt="Logo Tadah Uwuk"
-                    class="h-10 w-10 object-cover">
-            </a>
-            
             <!-- Icon Login Desktop -->
             <a href="/login" aria-label="Masuk" class="hidden text-xl md:block">
                 <img src="{{ asset('images/login-icon.png') }}"
                     alt="Logo Tadah Uwuk"
                     class="h-10 w-10 object-cover">
             </a>
+        </div>
+
+        <!-- Tombol Aksi Mobile -->
+        <div class="flex items-center gap-3 md:hidden">
+            <a href="{{ route('tiket.create') }}"
+                class="bg-[#e5bd65] px-3 py-1.5 text-xs font-semibold text-[#173f35] transition hover:bg-[#f0d18a]">
+                Pesan tiket →
+            </a>
+            <a href="/login" aria-label="Masuk" class="text-xl">
+                <img src="{{ asset('images/login-icon.png') }}"
+                    alt="Logo Tadah Uwuk"
+                    class="h-8 w-8 object-cover">
+            </a>
+        </div>
         </div>
     </div>
 </nav>

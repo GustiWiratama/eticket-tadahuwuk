@@ -255,7 +255,7 @@
                 dan dapatkan e-ticket dalam hitungan menit.
             </p>
         </div>
-        <a href="/login"
+        <a href="{{ route('tiket.create') }}"
             class="relative inline-block self-start bg-[#f4f1e8] px-6 py-4 text-xs font-bold text-[#19483d] transition hover:bg-[#e5bd65]">
             Pesan tiket sekarang →
         </a>
