@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Tadah Uwuk - Wisata Spiritual Bali')
@@ -62,7 +61,7 @@
         <!-- NILAI UTAMA -->
         <div class="mt-16 grid gap-10 md:grid-cols-3">
             <div>
-                <span class="text-xl text-[#19483d]">♧</span>
+                <span class="text-xl text-[#19483d]">≈</span>
                 <h3 class="mt-4 font-display text-xl font-bold text-[#19483d]">
                     Air suci alami
                 </h3>
@@ -72,7 +71,7 @@
                 </p>
             </div>
             <div>
-                <span class="text-xl text-[#19483d]">♧</span>
+                <span class="text-xl text-[#19483d]">✦</span>
                 <h3 class="mt-4 font-display text-xl font-bold text-[#19483d]">
                     Ritual Penuh Makna
                 </h3>
@@ -82,7 +81,7 @@
                 </p>
             </div>
             <div>
-                <span class="text-xl text-[#19483d]">♧</span>
+                <span class="text-xl text-[#19483d]">♡</span>
                 <h3 class="mt-4 font-display text-xl font-bold text-[#19483d]">
                     Kunjungan nyaman
                 </h3>
@@ -158,87 +157,81 @@
 </section>
 
 <!-- PANDUAN PENGLUKATAN -->
-<section id="panduan" class="bg-[#f4f1e8]">
-    <div class="grid md:grid-cols-[3fr_2fr]">
-        <div class="px-7 py-16 md:px-12 md:py-20">
+
+<!-- PANDUAN PENGLUKATAN -->
+<section id="panduan" class="bg-[#f4f1e8] px-6 py-20 md:py-28">
+    <div class="mx-auto grid max-w-6xl gap-12 md:grid-cols-[3fr_2fr] md:items-center">
+
+        <div>
             <p class="text-[15px] font-bold uppercase tracking-widest text-[#b18b43]">
                 Panduan Prosesi
             </p>
-            <h2 class="mt-3 font-display text-3xl font-bold leading-tight text-[#19483d]">
+
+            <h2 class="mt-3 font-display text-3xl font-bold leading-tight text-[#19483d] md:text-4xl">
                 Jalani setiap tahap<br>
                 dengan <span class="text-[#d9ae55]">kesadaran.</span>
             </h2>
+
             <div class="mt-9 grid gap-x-8 gap-y-7 sm:grid-cols-2">
                 <div>
-                    <span class="text-s text-[#d9ae55]">1.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">
-                        Persiapan Diri
-                    </h3>
-                    <p class="mt-2 text-s leading-relaxed text-[#858c82]">
-                        Kenakan busana yang sesuai dan persiapkan
-                        diri sebelum mengikuti prosesi.
-                    </p>
-                </div>
-                <div>
-                    <span class="text-s text-[#d9ae55]">4.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">
-                        Jalani Prosesi Melukat
-                    </h3>
-                    <p class="mt-2 text-s leading-relaxed text-[#858c82]">
-                        Ikuti arahan pemandu dan sesuaikan
-                        dengan aturan yang berlaku.
-                    </p>
-                </div>
-                <div>
-                    <span class="text-s text-[#d9ae55]">2.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">
-                        Awali dengan Doa
-                    </h3>
-                    <p class="mt-2 text-s leading-relaxed text-[#858c82]">
-                        Ikuti arahan dan tata cara sesuai
-                        kepercayaan serta ketentuan setempat.
-                    </p>
-                </div>
-                <div>
-                    <span class="text-s text-[#d9ae55]">5.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">
-                        Tenangkan Pikiran
-                    </h3>
-                    <p class="mt-2 text-s leading-relaxed text-[#858c82]">
-                        Luangkan waktu untuk menikmati suasana
-                        dan merenungkan pengalaman.
-                    </p>
-                </div>
-                <div>
-                    <span class="text-s text-[#d9ae55]">3.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">
-                        Dekati Air Suci
-                    </h3>
-                    <p class="mt-2 text-s leading-relaxed text-[#858c82]">
-                        Dengarkan arahan dan jaga kebersihan
-                        area selama prosesi berlangsung.
+                    <span class="text-sm text-[#d9ae55]">1.</span>
+                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Persiapan Diri</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
+                        Kenakan busana yang sesuai dan persiapkan diri sebelum mengikuti prosesi.
                     </p>
                 </div>
 
                 <div>
-                    <span class="text-s text-[#d9ae55]">6.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">
-                        Akhiri dengan Rasa Syukur
-                    </h3>
-                    <p class="mt-2 text-s leading-relaxed text-[#858c82]">
-                        Selesaikan ritual sesuai arahan dan
-                        hormati lingkungan sekitar.
+                    <span class="text-sm text-[#d9ae55]">4.</span>
+                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Jalani Prosesi Melukat</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
+                        Ikuti arahan pemandu dan sesuaikan dengan aturan yang berlaku.
+                    </p>
+                </div>
+
+                <div>
+                    <span class="text-sm text-[#d9ae55]">2.</span>
+                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Awali dengan Doa</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
+                        Ikuti arahan dan tata cara sesuai kepercayaan serta ketentuan setempat.
+                    </p>
+                </div>
+
+                <div>
+                    <span class="text-sm text-[#d9ae55]">5.</span>
+                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Tenangkan Pikiran</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
+                        Luangkan waktu untuk menikmati suasana dan merenungkan pengalaman.
+                    </p>
+                </div>
+
+                <div>
+                    <span class="text-sm text-[#d9ae55]">3.</span>
+                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Dekati Air Suci</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
+                        Dengarkan arahan dan jaga kebersihan area selama prosesi berlangsung.
+                    </p>
+                </div>
+
+                <div>
+                    <span class="text-sm text-[#d9ae55]">6.</span>
+                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Akhiri dengan Rasa Syukur</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
+                        Selesaikan ritual sesuai arahan dan hormati lingkungan sekitar.
                     </p>
                 </div>
             </div>
         </div>
-        <div class="min-h-[350px]">
+
+        <div class="overflow-hidden rounded-2xl shadow-xl">
             <img src="{{ asset('images/panduan-penglukatan.jpg') }}"
                 alt="Suasana prosesi penglukatan"
-                class="h-[650px] min-h-[350px] w-full object-cover">
+                class="h-[350px] w-full object-cover md:h-[550px]">
         </div>
+
     </div>
 </section>
+
 
 
 <!-- CTA TIKET -->
