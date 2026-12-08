@@ -61,7 +61,7 @@
         <!-- NILAI UTAMA -->
         <div class="mt-16 grid gap-10 md:grid-cols-3">
             <div>
-                <span class="text-xl text-[#19483d]">≈</span>
+                <span class="text-xl text-[#19483d]"><x-fas-water class="w-6 h-6" /></span>
                 <h3 class="mt-4 font-display text-xl font-bold text-[#19483d]">
                     Air suci alami
                 </h3>
@@ -71,7 +71,7 @@
                 </p>
             </div>
             <div>
-                <span class="text-xl text-[#19483d]">✦</span>
+                <span class="text-xl text-[#19483d]"><x-fas-pray class="w-6 h-6" /></span>
                 <h3 class="mt-4 font-display text-xl font-bold text-[#19483d]">
                     Ritual Penuh Makna
                 </h3>
@@ -81,7 +81,7 @@
                 </p>
             </div>
             <div>
-                <span class="text-xl text-[#19483d]">♡</span>
+                <span class="text-xl text-[#19483d]"><x-fas-heart class="w-6 h-6" /></span>
                 <h3 class="mt-4 font-display text-xl font-bold text-[#19483d]">
                     Kunjungan nyaman
                 </h3>
@@ -264,15 +264,15 @@
                     Kontak Kami
                 </h2>
                 <div class="flex gap-4">
-                    <span>◉</span>
+                    <span><x-fab-whatsapp class="w-6 h-6 text-gray-500" /></span>
                     <p>+62 510 817 575 87</p>
                 </div>
                 <div class="flex gap-4">
-                    <span>◎</span>
+                    <span><x-fab-instagram class="w-6 h-6 text-gray-500" /></span>
                     <p>@tadahuwuk</p>
                 </div>
                 <div class="flex gap-4">
-                    <span>⌖</span>
+                    <span><x-fas-location-dot class="w-6 h-6 text-gray-500" /></span>
                     <p class="max-w-xs">
                         G925+9C8 Br. Umananyar, Nyalian,
                         Kec. Banjarangkan, Kabupaten Klungkung,
