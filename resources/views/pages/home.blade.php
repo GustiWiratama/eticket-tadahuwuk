@@ -288,7 +288,7 @@
 </section>
 
 <!-- TESTIMONI -->
-<section class="bg-[#f4f1e8] px-6 py-16">
+<section id="testimoni" class="bg-[#f4f1e8] px-6 py-16" >
     <div class="mx-auto max-w-6xl">
         <h2 class="font-display text-2xl font-bold text-[#19483d]">
             Testimoni
@@ -296,67 +296,124 @@
         <div class="mt-8 grid gap-12 md:grid-cols-2 md:items-center">
             <!-- DAFTAR TESTIMONI -->
             <div class="space-y-4">
-                <div class="rounded-xl bg-white p-5">
-                    <div class="flex items-center gap-3">
-                        <span class="text-2xl">◉</span>
-                        <span class="text-sm font-semibold text-[#19483d]">gerraldfincent</span>
+                @forelse ($ulasan as $item)
+                    <div class="rounded-xl bg-white p-5">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl text-[#19483d]">
+                                <x-fas-user-circle class="w-6 h-6" />
+                            </span>
+
+                            <span class="text-base font-semibold text-[#19483d]">
+                                {{ $item->nama_pengunjung }}
+                            </span>
+                        </div>
+
+                        <p class="mt-2 text-xl text-[#d9ae55]">
+                            @for ($i = 1; $i <= 5; $i++)
+                                {{ $i <= $item->rating ? '★' : '☆' }}
+                            @endfor
+                        </p>
+
+                        <p class="text-xl text-[#53675d]">
+                            {{ $item->komentar }}
+                        </p>
                     </div>
-                    <p class="mt-2 text-sm text-[#d9ae55]">★★★★★</p>
-                    <p class="text-xs text-[#53675d]">Menarik nih</p>
-                </div>
-                <div class="rounded-xl bg-white p-5">
-                    <div class="flex items-center gap-3">
-                        <span class="text-2xl">◉</span>
-                        <span class="text-sm font-semibold text-[#19483d]">gustutcogan</span>
+                @empty
+                    <div class="rounded-xl bg-white p-5 text-center">
+                        <p class="text-sm text-[#899087]">
+                            Belum ada testimoni. Jadilah yang pertama berbagi pengalaman!
+                        </p>
                     </div>
-                    <p class="mt-2 text-sm text-[#d9ae55]">★★★★★</p>
-                    <p class="text-xs text-[#53675d]">Tempatnya sejuk</p>
-                </div>
-                <div class="rounded-xl bg-white p-5">
-                    <div class="flex items-center gap-3">
-                        <span class="text-2xl">◉</span>
-                        <span class="text-sm font-semibold text-[#19483d]">Johndoe</span>
-                    </div>
-                    <p class="mt-2 text-sm text-[#d9ae55]">★★★★★</p>
-                    <p class="text-xs text-[#53675d]">Warganya ramah banget</p>
-                </div>
+                @endforelse
             </div>
 
+            
             <!-- FORM ULASAN -->
             <div class="mx-auto w-full max-w-md rounded-2xl border border-[#b9b6a9] bg-[#f4f1e8] p-7 shadow-lg">
+
                 <h3 class="font-display text-2xl font-bold text-[#19483d]">
                     Bagikan Pengalaman
                 </h3>
-                <p class="mt-5 text-[9px] uppercase text-[#899087]">
-                    Nama
-                </p>
-                <input type="text"
-                    placeholder="Nama Anda"
-                    class="mt-2 w-full rounded-full border-0 bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#789477]">
-                <p class="mt-5 text-[9px] uppercase text-[#899087]">
-                    Rating
-                </p>
 
-                <div class="mt-2 flex justify-center gap-4 text-2xl text-[#d9ae55]">
-                    <span>☆</span>
-                    <span>☆</span>
-                    <span>☆</span>
-                    <span>☆</span>
-                    <span>☆</span>
-                </div>
-                <p class="mt-5 text-[9px] uppercase text-[#899087]">
-                    Komentar
-                </p>
-                <textarea rows="3"
-                    placeholder="Ceritakan pengalaman Anda..."
-                    class="mt-2 w-full resize-none rounded-xl border-0 bg-white p-4 text-sm outline-none focus:ring-1 focus:ring-[#789477]"></textarea>
-                <button type="button"
-                    class="mt-4 w-full rounded-full bg-[#648365] py-3 text-xs font-semibold text-white transition hover:bg-[#456b4b]">
-                    POSTING
-                </button>
-                <p class="mt-3 text-center text-[10px] text-[#899087]">
-                    Formulir ini belum terhubung ke database.
-                </p>
+                @if (session('success'))
+                    <div class="mt-4 rounded-xl bg-[#dce8d9] p-3 text-sm text-[#19483d]">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                <form action="{{ route('ulasan.store') }}" method="POST">
+                    @csrf
+
+                    <p class="mt-5 text-sm uppercase text-[#899087]">
+                        Nama
+                    </p>
+
+                    <input
+                        type="text"
+                        name="nama_pengunjung"
+                        value="{{ old('nama_pengunjung') }}"
+                        placeholder="Nama Anda"
+                        maxlength="100"
+                        required
+                        class="mt-2 w-full rounded-full border-0 bg-white px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-[#789477]"
+                    >
+
+                    @error('nama_pengunjung')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+
+                    <p class="mt-5 text-sm uppercase text-[#899087]">
+                        Rating
+                    </p>
+
+                    <div class="mt-2 flex justify-center gap-4 text-3xl text-[#d9ae55]">
+                        @for ($i = 1; $i <= 5; $i++)
+                            <label class="cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="rating"
+                                    value="{{ $i }}"
+                                    class="peer sr-only"
+                                    {{ old('rating') == $i ? 'checked' : '' }}
+                                    required
+                                >
+
+                                <span class="star opacity-40 transition">★</span>
+                            </label>
+                        @endfor
+                    </div>
+
+                    @error('rating')
+                        <p class="mt-1 text-center text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+
+                    <p class="mt-5 text-sm uppercase text-[#899087]">
+                        Komentar
+                    </p>
+
+                    <textarea
+                        name="komentar"
+                        rows="3"
+                        placeholder="Ceritakan pengalaman Anda..."
+                        required
+                        class="mt-2 w-full resize-none rounded-xl border-0 bg-white p-4 text-sm outline-none focus:ring-1 focus:ring-[#789477]"
+                    >{{ old('komentar') }}</textarea>
+
+                    @error('komentar')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+
+                    <button
+                        type="submit"
+                        class="mt-4 w-full rounded-full bg-[#648365] py-3 text-xs font-semibold text-white transition hover:bg-[#456b4b]"
+                    >
+                        POSTING
+                    </button>
+
+                    <p class="mt-3 text-center text-[10px] text-[#899087]">
+                        Terima kasih telah berbagi pengalaman bersama kami.
+                    </p>
+                </form>
             </div>
         </div>
     </div>
@@ -380,4 +437,24 @@
     </div>
 </footer>
 
+<!-- atur bintang rating -->
+<script>
+    document.querySelectorAll('input[name="rating"]').forEach((radio) => {
+        radio.addEventListener('change', function () {
+            const selectedRating = Number(this.value);
+
+            document.querySelectorAll('input[name="rating"]').forEach((item) => {
+                const star = item.nextElementSibling;
+
+                if (Number(item.value) <= selectedRating) {
+                    star.classList.remove('opacity-40');
+                    star.classList.add('opacity-100');
+                } else {
+                    star.classList.remove('opacity-100');
+                    star.classList.add('opacity-40');
+                }
+            });
+        });
+    });
+</script>
 @endsection
