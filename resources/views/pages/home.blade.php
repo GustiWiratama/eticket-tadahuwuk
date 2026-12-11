@@ -295,7 +295,7 @@
         </h2>
         <div class="mt-8 grid gap-12 md:grid-cols-2 md:items-center">
             <!-- DAFTAR TESTIMONI -->
-            <div class="space-y-4">
+            <div class="max-h-[500px] space-y-4 overflow-y-auto pr-2">
                 @forelse ($ulasan as $item)
                     <div class="rounded-xl bg-white p-5">
                         <div class="flex items-center gap-3">
