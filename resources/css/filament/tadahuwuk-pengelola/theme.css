@@ -1704,3 +1704,351 @@
     height: 20px !important;
     color: #ffffff !important;
 }
+/* ========================================
+   PENGATURAN KUOTA
+======================================== */
+
+.kuota-deskripsi {
+    font-size: 14px;
+    color: #6b7280;
+    margin-top: -12px;
+}
+
+.kuota-ringkasan {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.kuota-kartu {
+    background-color: #ffffff;
+    border: 1px solid #e1ded4;
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.kuota-kartu-judul {
+    font-size: 14px;
+    font-weight: 600;
+    color: #073d32;
+}
+
+.kuota-kartu-nilai {
+    font-size: 30px;
+    font-weight: 700;
+    color: #073d32;
+    margin-top: 10px;
+    margin-bottom: 6px;
+}
+
+.kuota-kartu-deskripsi {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+@media (max-width: 768px) {
+    .kuota-ringkasan {
+        grid-template-columns: 1fr;
+    }
+}
+/* ========================================
+   TABEL KUOTA HARIAN
+======================================== */
+
+.kuota-panel {
+    background-color: #ffffff;
+    border: 1px solid #e1ded4;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.kuota-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+}
+
+.kuota-panel-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #073d32;
+}
+
+.kuota-panel-header p {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+.kuota-btn-tambah {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: #073d32;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.kuota-btn-tambah:hover {
+    background-color: #245342;
+}
+
+.kuota-btn-tambah svg,
+.kuota-btn-edit svg {
+    width: 18px;
+    height: 18px;
+}
+
+.kuota-table-wrapper {
+    overflow-x: auto;
+}
+
+.kuota-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.kuota-table th {
+    background-color: #f5f0e6;
+    color: #073d32;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 24px;
+    text-align: left;
+}
+
+.kuota-table td {
+    padding: 16px 24px;
+    font-size: 13px;
+    color: #374151;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.kuota-table tbody tr:hover {
+    background-color: #fafaf8;
+}
+
+.kuota-btn-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #073d32;
+    background-color: #edf3ef;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kuota-table .kuota-empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: #9ca3af;
+}
+
+.kuota-footer {
+    padding: 16px 24px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+@media (max-width: 768px) {
+    .kuota-panel-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+/* ========================================
+   FILTER BULAN KUOTA
+======================================== */
+
+.kuota-filter {
+    display: flex;
+    align-items: center;
+    padding: 0 24px 20px;
+}
+
+.kuota-filter-bulan {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.kuota-btn-bulan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e1ded4;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #073d32;
+    cursor: pointer;
+}
+
+.kuota-btn-bulan:hover {
+    background-color: #f5f0e6;
+}
+
+.kuota-btn-bulan svg {
+    width: 18px;
+    height: 18px;
+}
+
+.kuota-label-bulan {
+    min-width: 150px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #073d32;
+}
+/* ========================================
+   MODAL PENGATURAN KUOTA
+======================================== */
+
+.kuota-form-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.kuota-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kuota-form-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #073d32;
+}
+
+.kuota-form-field input {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #ffffff;
+    padding: 11px 14px;
+    font-size: 14px;
+    color: #374151;
+}
+
+.kuota-form-field input:disabled {
+    background-color: #f5f0e6;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+.kuota-form-field input:focus {
+    border-color: #073d32;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(7, 61, 50, 0.1);
+}
+
+.kuota-form-catatan {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #edf3ef;
+    color: #073d32;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.kuota-form-catatan svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.kuota-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.kuota-btn-batal {
+    background-color: #f5f0e6;
+    color: #073d32;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kuota-btn-simpan {
+    background-color: #073d32;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kuota-btn-simpan:hover {
+    background-color: #245342;
+}
+
+.kuota-btn-simpan:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.kuota-form-error {
+    color: #dc2626;
+    font-size: 12px;
+}
+/* ========================================
+   JAM OPERASIONAL PENGATURAN KUOTA
+======================================== */
+
+.kuota-form-jam {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.kuota-form-jam .kuota-form-field {
+    min-width: 0;
+}
+
+.kuota-form-jam input[type="time"] {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    color-scheme: light;
+}
+
+.kuota-jam-operasional {
+    white-space: nowrap;
+}
+
+.kuota-table-wrapper {
+    overflow-x: auto;
+}
+
+.kuota-table {
+    min-width: 760px;
+}
+
+@media (max-width: 480px) {
+    .kuota-form-jam {
+        grid-template-columns: 1fr;
+    }
+}
