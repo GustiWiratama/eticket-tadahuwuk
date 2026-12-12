@@ -23,7 +23,7 @@ class InformasiHariSuci extends Page
     protected static string | BackedEnum | null $navigationIcon =
         Heroicon::OutlinedCalendarDays;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
     // Data form informasi hari suci
     public string $namaEvent = '';
