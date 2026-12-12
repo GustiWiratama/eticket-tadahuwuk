@@ -157,8 +157,6 @@
 </section>
 
 <!-- PANDUAN PENGLUKATAN -->
-
-<!-- PANDUAN PENGLUKATAN -->
 <section id="panduan" class="bg-[#f4f1e8] px-6 py-20 md:py-28">
     <div class="mx-auto grid max-w-6xl gap-12 md:grid-cols-[3fr_2fr] md:items-center">
 
@@ -223,16 +221,66 @@
             </div>
         </div>
 
-        <div class="overflow-hidden rounded-2xl shadow-xl">
+        
+<!-- CAROUSEL FOTO -->
+<div id="panduan-carousel"
+    class="relative h-[350px] overflow-hidden rounded-2xl shadow-xl md:h-[550px]">
+
+    <div id="panduan-track"
+        class="flex h-full transition-transform duration-500 ease-in-out"
+        style="touch-action: pan-y;">
+
+        <div class="h-full w-full shrink-0">
             <img src="{{ asset('images/panduan-penglukatan.jpg') }}"
                 alt="Suasana prosesi penglukatan"
-                class="h-[350px] w-full object-cover md:h-[550px]">
+                class="h-full w-full object-cover">
+        </div>
+
+        <div class="h-full w-full shrink-0">
+            <img src="{{ asset('images/tadahuwuk-carousel3.jpeg') }}"
+                alt="Suasana penglukatan"
+                class="h-full w-full object-cover">
+        </div>
+
+        <div class="h-full w-full shrink-0">
+            <img src="{{ asset('images/tadahuwuk-carousel2.jpeg') }}"
+                alt="Suasana penglukatan"
+                class="h-full w-full object-cover">
         </div>
 
     </div>
+
+    <button type="button"
+        id="panduan-prev"
+        aria-label="Foto sebelumnya"
+        class="absolute left-4 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition hover:bg-black/60">
+        <x-fas-arrow-left class="h-4 w-4" />
+    </button>
+
+    <button type="button"
+        id="panduan-next"
+        aria-label="Foto berikutnya"
+        class="absolute right-4 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition hover:bg-black/60">
+        <x-fas-arrow-right class="h-4 w-4" />
+    </button>
+
+    <div id="panduan-dots"
+        class="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+
+        <button type="button" aria-label="Foto 1"
+            class="h-2 w-6 rounded-full bg-white transition-all"></button>
+
+        <button type="button" aria-label="Foto 2"
+            class="h-2 w-2 rounded-full bg-white/50 transition-all"></button>
+
+        <button type="button" aria-label="Foto 2"
+            class="h-2 w-2 rounded-full bg-white/50 transition-all"></button>
+    </div>
+</div>
+
+
+    </div>
 </section>
-
-
 
 <!-- CTA TIKET -->
 <section id="tiket" class="bg-[#f4f1e8] px-6 py-30 md:py-28 ">
@@ -437,8 +485,87 @@
     </div>
 </footer>
 
-<!-- atur bintang rating -->
 <script>
+// Inisialisasi carousel panduan
+const initPanduanCarousel = function () {
+    const carousel = document.getElementById('panduan-carousel');
+
+    if (!carousel || carousel.dataset.initialized) return;
+
+    carousel.dataset.initialized = 'true';
+
+    const track = document.getElementById('panduan-track');
+    const slides = track.children;
+    const dots = document.querySelectorAll('#panduan-dots button');
+    const prev = document.getElementById('panduan-prev');
+    const next = document.getElementById('panduan-next');
+
+    let currentSlide = 0;
+    let startX = 0;
+    let autoSlide;
+
+    function showSlide(index) {
+        currentSlide = (index + slides.length) % slides.length;
+
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+        dots.forEach(function (dot, i) {
+            dot.classList.toggle('w-6', i === currentSlide);
+            dot.classList.toggle('w-2', i !== currentSlide);
+            dot.classList.toggle('bg-white', i === currentSlide);
+            dot.classList.toggle('bg-white/50', i !== currentSlide);
+        });
+    }
+
+    function startAutoSlide() {
+        clearInterval(autoSlide);
+
+        autoSlide = setInterval(function () {
+            showSlide(currentSlide + 1);
+        }, 4000);
+    }
+
+    prev.addEventListener('click', function () {
+        showSlide(currentSlide - 1);
+        startAutoSlide();
+    });
+
+    next.addEventListener('click', function () {
+        showSlide(currentSlide + 1);
+        startAutoSlide();
+    });
+
+    dots.forEach(function (dot, index) {
+        dot.addEventListener('click', function () {
+            showSlide(index);
+            startAutoSlide();
+        });
+    });
+
+    carousel.addEventListener('pointerdown', function (event) {
+        startX = event.clientX;
+    });
+
+    carousel.addEventListener('pointerup', function (event) {
+        const distance = event.clientX - startX;
+
+        if (Math.abs(distance) > 50) {
+            showSlide(currentSlide + (distance < 0 ? 1 : -1));
+            startAutoSlide();
+        }
+    });
+
+    startAutoSlide();
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPanduanCarousel);
+} else {
+    initPanduanCarousel();
+}
+
+
+// Rating bintang interaktif
     document.querySelectorAll('input[name="rating"]').forEach((radio) => {
         radio.addEventListener('change', function () {
             const selectedRating = Number(this.value);
