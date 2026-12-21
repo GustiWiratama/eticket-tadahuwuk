@@ -170,53 +170,136 @@
                 dengan <span class="text-[#d9ae55]">kesadaran.</span>
             </h2>
 
-            <div class="mt-9 grid gap-x-8 gap-y-7 sm:grid-cols-2">
-                <div>
-                    <span class="text-sm text-[#d9ae55]">1.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Persiapan Diri</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
-                        Kenakan busana yang sesuai dan persiapkan diri sebelum mengikuti prosesi.
-                    </p>
-                </div>
+            <div class="mt-9">
+                {{-- 1. TAMPILAN DESKTOP & TABLET (SVG UTUH - Anti Kepotong) --}}
+                <svg
+                    class="hidden h-auto w-full overflow-visible sm:block"
+                    viewBox="0 0 740 520"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    {{-- TALI ALUR BERKELOK: 1 -> 2 -> belok kanan ke 3 -> kiri ke 4 -> belok kiri ke 5 -> kanan ke 6 --}}
+                    <path
+                        d="M 40 24 L 650 24 C 722 24 722 190 650 190 L 40 190 C -32 190 -32 356 40 356 L 390 356"
+                        stroke="#d9ae55"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                    />
 
-                <div>
-                    <span class="text-sm text-[#d9ae55]">4.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Jalani Prosesi Melukat</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
-                        Ikuti arahan pemandu dan sesuaikan dengan aturan yang berlaku.
-                    </p>
-                </div>
+                    {{-- PANAH ARAH --}}
+                    <path d="M 210 18 L 218 24 L 210 30" stroke="#d9ae55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M 555 18 L 563 24 L 555 30" stroke="#d9ae55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M 698 102 L 704 110 L 710 102" stroke="#d9ae55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M 218 184 L 210 190 L 218 196" stroke="#d9ae55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M -18 268 L -12 276 L -6 268" stroke="#d9ae55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M 210 350 L 218 356 L 210 362" stroke="#d9ae55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 
-                <div>
-                    <span class="text-sm text-[#d9ae55]">2.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Awali dengan Doa</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
-                        Ikuti arahan dan tata cara sesuai kepercayaan serta ketentuan setempat.
-                    </p>
-                </div>
+                    {{-- STEP 1 --}}
+                    <circle cx="40" cy="24" r="15" fill="#d9ae55" />
+                    <text x="40" y="28.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif">1</text>
+                    <foreignObject x="25" y="50" width="315" height="125" style="overflow: visible;">
+                        <div xmlns="http://www.w3.org/1999/xhtml" class="pr-4 font-sans">
+                            <h3 class="font-display text-base font-bold text-[#19483d]">Persiapan Diri</h3>
+                            <p class="mt-1.5 text-sm leading-relaxed text-[#858c82]">
+                                Kenakan busana yang sesuai dan persiapkan diri sebelum mengikuti prosesi.
+                            </p>
+                        </div>
+                    </foreignObject>
 
-                <div>
-                    <span class="text-sm text-[#d9ae55]">5.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Tenangkan Pikiran</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
-                        Luangkan waktu untuk menikmati suasana dan merenungkan pengalaman.
-                    </p>
-                </div>
+                    {{-- STEP 2 --}}
+                    <circle cx="390" cy="24" r="15" fill="#d9ae55" />
+                    <text x="390" y="28.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif">2</text>
+                    <foreignObject x="375" y="50" width="315" height="125" style="overflow: visible;">
+                        <div xmlns="http://www.w3.org/1999/xhtml" class="pr-4 font-sans">
+                            <h3 class="font-display text-base font-bold text-[#19483d]">Awali dengan Doa</h3>
+                            <p class="mt-1.5 text-sm leading-relaxed text-[#858c82]">
+                                Menghaturkan canang atau Pejati ke Pelinggih
+                            </p>
+                        </div>
+                    </foreignObject>
 
-                <div>
-                    <span class="text-sm text-[#d9ae55]">3.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Dekati Air Suci</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
-                        Dengarkan arahan dan jaga kebersihan area selama prosesi berlangsung.
-                    </p>
-                </div>
+                    {{-- STEP 4 (Kiri Baris 2) --}}
+                    <circle cx="40" cy="190" r="15" fill="#d9ae55" />
+                    <text x="40" y="194.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif">4</text>
+                    <foreignObject x="25" y="216" width="315" height="125" style="overflow: visible;">
+                        <div xmlns="http://www.w3.org/1999/xhtml" class="pr-4 font-sans">
+                            <h3 class="font-display text-base font-bold text-[#19483d]">Penglukatan Kolam Utama</h3>
+                            <p class="mt-1.5 text-sm leading-relaxed text-[#858c82]">
+                                Melakukan proses pengelukatan pada kolam utama (5 pancuran) dari kiri ke kanan.
+                                
+                            </p>
+                        </div>
+                    </foreignObject>
 
-                <div>
-                    <span class="text-sm text-[#d9ae55]">6.</span>
-                    <h3 class="mt-1 font-display font-bold text-[#19483d]">Akhiri dengan Rasa Syukur</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-[#858c82]">
-                        Selesaikan ritual sesuai arahan dan hormati lingkungan sekitar.
-                    </p>
+                    {{-- STEP 3 (Kanan Baris 2) --}}
+                    <circle cx="390" cy="190" r="15" fill="#d9ae55" />
+                    <text x="390" y="194.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif">3</text>
+                    <foreignObject x="375" y="216" width="315" height="125" style="overflow: visible;">
+                        <div xmlns="http://www.w3.org/1999/xhtml" class="pr-4 font-sans">
+                            <h3 class="font-display text-base font-bold text-[#19483d]">Bersihkan dan Tenangkan Pikiran</h3>
+                            <p class="mt-1.5 text-sm leading-relaxed text-[#858c82]">
+                                Melakukan perendaman pada kolam koi (Opsional)
+                            </p>
+                        </div>
+                    </foreignObject>
+
+                    {{-- STEP 5 --}}
+                    <circle cx="40" cy="356" r="15" fill="#d9ae55" />
+                    <text x="40" y="360.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif">5</text>
+                    <foreignObject x="25" y="382" width="315" height="125" style="overflow: visible;">
+                        <div xmlns="http://www.w3.org/1999/xhtml" class="pr-4 font-sans">
+                            <h3 class="font-display text-base font-bold text-[#19483d]">Penglukatan Kolam Bawah</h3>
+                            <p class="mt-1.5 text-sm leading-relaxed text-[#858c82]">
+                                Melakukan proses pengelukatan pada kolam bawah (4 pancuran) dari kanan ke kiri
+                            </p>
+                        </div>
+                    </foreignObject>
+
+                    {{-- STEP 6 --}}
+                    <circle cx="390" cy="356" r="15" fill="#d9ae55" />
+                    <text x="390" y="360.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="sans-serif">6</text>
+                    <foreignObject x="375" y="382" width="325" height="125" style="overflow: visible;">
+                        <div xmlns="http://www.w3.org/1999/xhtml" class="pr-4 font-sans">
+                            <h3 class="font-display text-base font-bold text-[#19483d]">Akhiri dengan Rasa Syukur</h3>
+                            <p class="mt-1.5 text-sm leading-relaxed text-[#858c82]">
+                                Melakukan persembahyangan sebagai bentuk rasa syukur atas nikmat yang diberikan.
+                            </p>
+                        </div>
+                    </foreignObject>
+                </svg>
+
+                {{-- 2. MOBILE --}}
+                <div class="relative space-y-6 border-l-2 border-[#d9ae55]/50 pl-6 sm:hidden">
+                    <div>
+                        <span class="absolute -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#d9ae55] text-xs font-bold text-white">1</span>
+                        <h3 class="font-display font-bold text-[#19483d]">Persiapan Diri</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Kenakan busana yang sesuai dan persiapkan diri sebelum mengikuti prosesi.</p>
+                    </div>
+                    <div>
+                        <span class="absolute -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#d9ae55] text-xs font-bold text-white">2</span>
+                        <h3 class="font-display font-bold text-[#19483d]">Awali dengan Doa</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Ikuti arahan dan tata cara sesuai kepercayaan serta ketentuan setempat.</p>
+                    </div>
+                    <div>
+                        <span class="absolute -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#d9ae55] text-xs font-bold text-white">3</span>
+                        <h3 class="font-display font-bold text-[#19483d]">Dekati Air Suci</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Dengarkan arahan dan jaga kebersihan area selama prosesi berlangsung.</p>
+                    </div>
+                    <div>
+                        <span class="absolute -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#d9ae55] text-xs font-bold text-white">4</span>
+                        <h3 class="font-display font-bold text-[#19483d]">Jalani Prosesi Melukat</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Ikuti arahan pemandu dan sesuaikan dengan aturan yang berlaku.</p>
+                    </div>
+                    <div>
+                        <span class="absolute -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#d9ae55] text-xs font-bold text-white">5</span>
+                        <h3 class="font-display font-bold text-[#19483d]">Pengelukatan Kolam Bawah</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Melakukan proses pengelukatan pada kolam bawah (4 pancuran) dari kanan ke kiri</p>
+                    </div>
+                    <div>
+                        <span class="absolute -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#d9ae55] text-xs font-bold text-white">6</span>
+                        <h3 class="font-display font-bold text-[#19483d]">Akhiri dengan Rasa Syukur</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Melakukan persembahyangan sebagai bentuk rasa syukur atas nikmat yang diberikan.</p>
+                    </div>
                 </div>
             </div>
         </div>
