@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Pengunjung;
 use App\Models\User;
 
 return [
@@ -42,6 +43,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        'pengunjung' => [
+            'driver' => 'session',
+            'provider' => 'pengunjung',
+        ],
     ],
 
     /*
@@ -65,6 +71,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'pengunjung' => [
+            'driver' => 'eloquent',
+            'model' => Pengunjung::class,
         ],
 
         // 'users' => [
