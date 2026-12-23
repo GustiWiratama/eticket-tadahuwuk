@@ -15,5 +15,9 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "html2canvas": "^1.4.1",
+        "intl-tel-input": "^29.5.13"
     }
 }

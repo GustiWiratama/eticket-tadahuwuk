@@ -22,3 +22,22 @@ export default defineConfig({
         },
     },
 });
+
+laravel({
+    input: [
+        'resources/css/app.css',
+        'resources/js/app.js',
+        'resources/js/create.js',
+    ],
+    refresh: true,
+});
+
+laravel({
+    input: [
+        'resources/css/app.css',
+        'resources/js/app.js',
+        'resources/js/detail-pemesanan.js',
+    ],
+    refresh: true,
+});
+
