@@ -8,6 +8,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+<x-wa-float />
 <!-- Saya menambahkan flex flex-col min-h-screen agar footer bisa menempel di bawah jika konten pendek -->
 <body class="bg-stone-50 text-stone-800 antialiased flex flex-col min-h-screen">
 

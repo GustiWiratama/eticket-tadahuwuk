@@ -1,0 +1,299 @@
+<?php
+
+namespace App\Filament\TadahuwukPetugas\Pages;
+
+use BackedEnum;
+use Carbon\Carbon;
+use Filament\Pages\Page;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use UnitEnum;
+
+class DataTiket extends Page
+{
+    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-ticket';
+
+    protected static ?string $navigationLabel = 'Data Tiket';
+
+    protected static string | UnitEnum | null $navigationGroup = 'Menu Utama';
+
+    protected static ?int $navigationSort = 2;
+
+    protected string $view = 'filament.petugas.data-tiket';
+
+    // Filter & Pencarian
+    public string $search = '';
+    public string $filterTanggal = 'hari_ini'; // hari_ini | kemarin | 7_hari | bulan_ini | semua | custom
+    public ?string $tanggalSpesifik = null;
+    public string $activeTab = 'semua'; // semua | aktif | sudah_masuk | belum_masuk | kadaluarsa
+
+    // Filter lanjutan & Pagination
+    public bool $showFilterLanjutan = false;
+    public ?int $minTiket = null;
+    public int $currentPage = 1;
+    public int $perPage = 10;
+
+    public function mount(): void
+    {
+        $this->tanggalSpesifik = now()->timezone('Asia/Makassar')->toDateString();
+    }
+
+    public function getExtraBodyAttributes(): array
+    {
+        return ['class' => 'tu-custom-dashboard-page'];
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->currentPage = 1;
+    }
+
+    public function updatedFilterTanggal($value): void
+    {
+        $this->currentPage = 1;
+
+        if ($value === 'hari_ini') {
+            $this->tanggalSpesifik = now()->timezone('Asia/Makassar')->toDateString();
+        } elseif ($value === 'kemarin') {
+            $this->tanggalSpesifik = now()->timezone('Asia/Makassar')->subDay()->toDateString();
+        }
+    }
+
+    public function updatedTanggalSpesifik(): void
+    {
+        $this->filterTanggal = 'custom';
+        $this->currentPage = 1;
+    }
+
+    public function setTab(string $tab): void
+    {
+        $this->activeTab = $tab;
+        $this->currentPage = 1;
+    }
+
+    public function gotoPage(int $page): void
+    {
+        $this->currentPage = max(1, $page);
+    }
+
+    protected function getAllTickets(): array
+    {
+        if (! Schema::hasTable('e_ticket') || ! Schema::hasTable('pemesanan_tiket')) {
+            return [];
+        }
+
+        $today = now()->timezone('Asia/Makassar')->toDateString();
+        $hasKuota = Schema::hasTable('kuota_harian') && Schema::hasColumn('pemesanan_tiket', 'id_kuota');
+        $hasPengunjung = Schema::hasTable('pengunjung') && Schema::hasColumn('pemesanan_tiket', 'id_pengunjung');
+
+        $query = DB::table('e_ticket')
+            ->join('pemesanan_tiket', 'e_ticket.id_pemesanan', '=', 'pemesanan_tiket.id_pemesanan');
+
+        $selects = ['e_ticket.*', 'pemesanan_tiket.*'];
+
+        if ($hasKuota) {
+            $query->leftJoin('kuota_harian', 'pemesanan_tiket.id_kuota', '=', 'kuota_harian.id_kuota');
+            if (Schema::hasColumn('kuota_harian', 'tanggal_kunjungan')) {
+                $selects[] = 'kuota_harian.tanggal_kunjungan';
+            }
+        }
+
+        if ($hasPengunjung) {
+            $query->leftJoin('pengunjung', 'pemesanan_tiket.id_pengunjung', '=', 'pengunjung.id_pengunjung');
+            $pengunjungCols = Schema::getColumnListing('pengunjung');
+            if (in_array('nama_lengkap', $pengunjungCols, true)) {
+                $selects[] = 'pengunjung.nama_lengkap as nama_akun';
+            } elseif (in_array('nama', $pengunjungCols, true)) {
+                $selects[] = 'pengunjung.nama as nama_akun';
+            }
+            if (in_array('email', $pengunjungCols, true)) {
+                $selects[] = 'pengunjung.email as email_akun';
+            }
+            foreach (['no_hp', 'no_wa', 'no_telepon'] as $hpCol) {
+                if (in_array($hpCol, $pengunjungCols, true)) {
+                    $selects[] = "pengunjung.{$hpCol} as hp_akun";
+                    break;
+                }
+            }
+        }
+
+        $rows = $query->select($selects)
+            ->orderByDesc('pemesanan_tiket.id_pemesanan')
+            ->get();
+
+        $allDetails = Schema::hasTable('detail_pemesanan')
+            ? DB::table('detail_pemesanan')->orderBy('id_detail')->get()->groupBy('id_pemesanan')
+            : collect();
+
+        $allVerif = Schema::hasTable('verifikasi_kedatangan')
+            ? DB::table('verifikasi_kedatangan')->get()->keyBy('id_detail')
+            : collect();
+
+        return $rows->map(function ($r) use ($allDetails, $allVerif, $today) {
+            $arr = (array) $r;
+            $idPemesanan = $arr['id_pemesanan'];
+            $details = $allDetails->get($idPemesanan, collect());
+            $firstDetail = $details->first() ? (array) $details->first() : [];
+
+            $waktuPesanRaw = $arr['tanggal_pemesanan'] ?? $arr['waktu_pemesanan'] ?? $arr['created_at'] ?? now();
+            $carbonPesan = Carbon::parse($waktuPesanRaw)->timezone('Asia/Makassar');
+
+            $tanggalKunjungan = $arr['tanggal_kunjungan']
+                ?? $arr['tanggal_berkunjung']
+                ?? $carbonPesan->toDateString();
+
+            $jumlahTiket = max(1, $details->count());
+            $jumlahMasuk = 0;
+            $waktuMasuk = null;
+
+            foreach ($details as $d) {
+                $dArr = (array) $d;
+                if (isset($allVerif[$dArr['id_detail']])) {
+                    $jumlahMasuk++;
+                    $vArr = (array) $allVerif[$dArr['id_detail']];
+                    $tRaw = $vArr['waktu_verifikasi'] ?? $vArr['waktu_masuk'] ?? $vArr['tanggal_verifikasi'] ?? $vArr['created_at'] ?? null;
+                    if ($tRaw && ! $waktuMasuk) {
+                        $waktuMasuk = Carbon::parse($tRaw)->timezone('Asia/Makassar')->format('H.i') . ' WITA';
+                    }
+                }
+            }
+
+            // Penentuan status konsisten: sudah masuk tidak pernah kadaluarsa
+            $statusDb = strtolower((string) ($arr['status_tiket'] ?? $arr['status'] ?? 'aktif'));
+            if ($jumlahMasuk >= $jumlahTiket) {
+                $status = 'sudah_masuk';
+            } elseif ($jumlahMasuk > 0) {
+                $status = 'sebagian';
+            } elseif (in_array($statusDb, ['kadaluarsa', 'expired', 'batal', 'nonaktif'], true) || $tanggalKunjungan < $today) {
+                $status = 'kadaluarsa';
+            } else {
+                $status = 'belum_masuk';
+            }
+
+            $namaPengunjung = $arr['nama_akun']
+                ?? $firstDetail['nama_pengunjung']
+                ?? $firstDetail['nama_lengkap']
+                ?? $firstDetail['nama']
+                ?? 'Pengunjung';
+
+            $kontak = $arr['email_akun'] ?? null;
+            if (! $kontak || str_ends_with($kontak, '@loket.tadahuwuk.id')) {
+                $noHp = $arr['hp_akun'] ?? $firstDetail['no_hp'] ?? $firstDetail['no_wa'] ?? $firstDetail['no_telepon'] ?? null;
+                $kontak = $noHp ? 'WA: ' . $noHp : ($kontak ?? '-');
+            }
+
+            return [
+                'kode' => $arr['kode_unik'] ?? '-',
+                'nama' => $namaPengunjung,
+                'email' => $kontak,
+                'tanggal' => $tanggalKunjungan,
+                'waktu_pesan' => $carbonPesan->format('H.i') . ' WITA',
+                'jumlah' => $jumlahTiket,
+                'jumlah_masuk' => $jumlahMasuk,
+                'total' => (int) ($arr['total_biaya'] ?? $arr['total_bayar'] ?? $arr['total_harga'] ?? 0),
+                'waktu_masuk' => $waktuMasuk,
+                'status' => $status,
+            ];
+        })->values()->all();
+    }
+
+    public function getFilteredDataProperty(): array
+    {
+        $tickets = collect($this->getAllTickets());
+        $now = now()->timezone('Asia/Makassar');
+        $today = $now->toDateString();
+        $yesterday = $now->copy()->subDay()->toDateString();
+
+        // 1. Statistik Kartu Atas (Terkunci hari ini)
+        $todayTickets = $tickets->where('tanggal', $today);
+        $aktifToday = $todayTickets->where('status', '!=', 'kadaluarsa');
+
+        $sudahScan = $aktifToday->sum('jumlah_masuk');
+        $belumScan = $aktifToday->sum(fn ($t) => max(0, $t['jumlah'] - $t['jumlah_masuk']));
+        $tiketTerjual = $aktifToday->sum('jumlah');
+        $pendapatan = $aktifToday->sum('total');
+
+        $kuotaMaks = 500;
+        if (Schema::hasTable('kuota_harian') && Schema::hasColumn('kuota_harian', 'tanggal_kunjungan')) {
+            $kuotaRow = DB::table('kuota_harian')->where('tanggal_kunjungan', $today)->first();
+            if ($kuotaRow) {
+                $kArr = (array) $kuotaRow;
+                $kuotaMaks = (int) ($kArr['kuota_harian'] ?? $kArr['kuota_maksimal'] ?? $kArr['kapasitas'] ?? $kArr['total_kuota'] ?? $kArr['kuota'] ?? 500);
+            }
+        }
+
+        $persenKuota = $kuotaMaks > 0 ? ($tiketTerjual / $kuotaMaks) * 100 : 0;
+        $sisaKuota = max(0, $kuotaMaks - $tiketTerjual);
+
+        $stats = [
+            'sudah_scan' => $sudahScan,
+            'belum_scan' => $belumScan,
+            'pendapatan' => $pendapatan,
+            'tiket_terjual' => $tiketTerjual,
+            'kuota_maks' => $kuotaMaks,
+            'persen_kuota' => $persenKuota,
+            'sisa_kuota' => $sisaKuota,
+        ];
+
+        // 2. Filter Tanggal
+        $filtered = $tickets->filter(function ($item) use ($today, $yesterday, $now) {
+            return match ($this->filterTanggal) {
+                'hari_ini' => $item['tanggal'] === $today,
+                'kemarin' => $item['tanggal'] === $yesterday,
+                '7_hari' => $item['tanggal'] >= $now->copy()->subDays(6)->toDateString() && $item['tanggal'] <= $today,
+                'bulan_ini' => Carbon::parse($item['tanggal'])->isSameMonth($now),
+                'custom' => $this->tanggalSpesifik ? $item['tanggal'] === $this->tanggalSpesifik : true,
+                default => true,
+            };
+        });
+
+        // 3. Filter Pencarian
+        if (filled($this->search)) {
+            $keyword = mb_strtolower(trim($this->search));
+            $filtered = $filtered->filter(function ($item) use ($keyword) {
+                return str_contains(mb_strtolower($item['kode']), $keyword)
+                    || str_contains(mb_strtolower($item['nama']), $keyword)
+                    || str_contains(mb_strtolower($item['email']), $keyword);
+            });
+        }
+
+        // 4. Hitung Jumlah Tiap Tab
+        $counts = [
+            'semua' => $filtered->count(),
+            'aktif' => $filtered->whereIn('status', ['sudah_masuk', 'sebagian', 'belum_masuk'])->count(),
+            'sudah_masuk' => $filtered->whereIn('status', ['sudah_masuk', 'sebagian'])->count(),
+            'belum_masuk' => $filtered->where('status', 'belum_masuk')->count(),
+            'kadaluarsa' => $filtered->where('status', 'kadaluarsa')->count(),
+        ];
+
+        // 5. Filter Tab Aktif
+        $tabFiltered = match ($this->activeTab) {
+            'aktif' => $filtered->whereIn('status', ['sudah_masuk', 'sebagian', 'belum_masuk']),
+            'sudah_masuk' => $filtered->whereIn('status', ['sudah_masuk', 'sebagian']),
+            'belum_masuk' => $filtered->where('status', 'belum_masuk'),
+            'kadaluarsa' => $filtered->where('status', 'kadaluarsa'),
+            default => $filtered,
+        };
+
+        // 6. Pagination
+        $perPage = $this->perPage ?? 10;
+        $totalItems = $tabFiltered->count();
+        $totalPages = max(1, (int) ceil($totalItems / $perPage));
+        $currentPage = min(max(1, (int) ($this->currentPage ?? 1)), $totalPages);
+
+        $items = $tabFiltered->forPage($currentPage, $perPage)->values()->all();
+        $from = $totalItems > 0 ? (($currentPage - 1) * $perPage) + 1 : 0;
+        $to = min($currentPage * $perPage, $totalItems);
+
+        return [
+            'stats' => $stats,
+            'counts' => $counts,
+            'items' => $items,
+            'totalItems' => $totalItems,
+            'totalPages' => $totalPages,
+            'currentPage' => $currentPage,
+            'from' => $from,
+            'to' => $to,
+        ];
+    }
+}

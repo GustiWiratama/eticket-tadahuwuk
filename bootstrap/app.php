@@ -15,6 +15,23 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'midtrans/callback',
         ]);
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            // Jangan mengganggu alur login panel Filament (staf).
+            if ($request->is('tadahuwuk-pengelola', 'tadahuwuk-pengelola/*')) {
+                return '/tadahuwuk-pengelola/login';
+            }
+
+            if ($request->is('tadahuwuk-petugas', 'tadahuwuk-petugas/*')) {
+                return '/tadahuwuk-petugas/login';
+            }
+
+            return route('login');
+        });
+
+        $middleware->redirectUsersTo(function (): string {
+            return '/';
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
