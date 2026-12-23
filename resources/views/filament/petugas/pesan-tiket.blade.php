@@ -193,6 +193,12 @@
                             <div style="font-size: 11px; color: #8c9893; margin-bottom: 4px;">Waktu Pemesanan</div>
                             <div style="font-size: 13.5px; font-weight: 600; color: #13332b;">{{ $createdTicket['waktu_pemesanan'] }}</div>
                         </div>
+                        <div style="grid-column: 1 / -1;">
+                            <div style="font-size: 11px; color: #8c9893; margin-bottom: 4px;">Email</div>
+                            <div style="font-size: 13.5px; font-weight: 600; color: #13332b; word-break: break-word;">
+                                {{ ! empty($pemesan['email']) ? $pemesan['email'] : '—' }}
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -343,22 +349,21 @@
                             Data Pemesan
                         </h2>
                         <p style="font-size: 12px; color: #6c7c76; margin: 0 0 18px;">
-                            Kontak utama untuk e-tiket dan informasi kunjungan. Semua kolom wajib diisi.
+                            Kontak utama untuk e-tiket dan informasi kunjungan. Kolom bertanda * wajib diisi.
                         </p>
+                        <div style="margin-bottom: 14px;">
+                            <label style="display: block; font-size: 11px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
+                                Nama lengkap <span style="color: #dc2626;">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                wire:model="nama"
+                                placeholder="Contoh: Putu Wulandari"
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #e5e1d8; border-radius: 10px; font-size: 13px; color: #13332b; outline: none;"
+                            >
+                        </div>
 
                         <div class="tu-pemesan-row1">
-                            <div>
-                                <label style="display: block; font-size: 11px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
-                                    Nama lengkap <span style="color: #dc2626;">*</span>
-                                </label>
-                                <input
-                                    type="text"
-                                    wire:model="nama"
-                                    placeholder="Contoh: Putu Wulandari"
-                                    style="width: 100%; padding: 10px 12px; border: 1px solid #e5e1d8; border-radius: 10px; font-size: 13px; color: #13332b; outline: none;"
-                                >
-                            </div>
-
                             <div>
                                 <label style="display: block; font-size: 11px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
                                     Nomor WhatsApp <span style="color: #dc2626;">*</span>
@@ -373,8 +378,27 @@
                                     >
                                 </div>
                             </div>
-                        </div>
 
+                            <div>
+                                <label for="email" style="display: block; font-size: 11px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
+                                    Email <span style="font-weight: 400; color: #8c9893;"></span>
+                                </label>
+                                <div style="position: relative; display: flex; align-items: center;">
+                                    <x-heroicon-o-envelope style="position: absolute; left: 12px; width: 16px; height: 16px; color: #8c9893; pointer-events: none;" />
+                                    <input
+                                        id="email"
+                                        type="email"
+                                        wire:model="email"
+                                        placeholder="contoh@gmail.com"
+                                        autocomplete="email"
+                                        style="width: 100%; padding: 10px 12px 10px 36px; border: 1px solid #e5e1d8; border-radius: 10px; font-size: 13px; color: #13332b; outline: none;"
+                                    >
+                                </div>
+                                @error('email')
+                                    <p style="font-size: 11px; color: #dc2626; margin: 5px 0 0;">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
                         <div class="tu-pemesan-row2">
                             <div>
                                 <label style="display: block; font-size: 11px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
