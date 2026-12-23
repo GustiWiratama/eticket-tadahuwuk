@@ -29,6 +29,7 @@ class TadahuwukPetugasPanelProvider extends PanelProvider
         return $panel
             ->id('tadahuwuk-petugas')
             ->path('tadahuwuk-petugas')
+            ->spa()
             ->brandName('')
             ->login()
             ->viteTheme('resources/css/filament/tadahuwuk-petugas/theme.css')

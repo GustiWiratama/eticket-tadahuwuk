@@ -29,6 +29,7 @@ class PesanTiket extends Page
     // Data Pemesan Utama (usia default kosong agar ringkasan mulai dari 0)
     public string $nama = '';
     public string $no_wa = '';
+    public string $email = '';
     public string $jenis_kelamin = 'Perempuan';
     public string|int|null $usia = '';
     public string $agama = 'Hindu';
@@ -185,8 +186,9 @@ class PesanTiket extends Page
     public function simpanPemesanan(): void
     {
         $rules = [
-            'nama' => ['required', 'string', 'max:150'],
-            'no_wa' => ['required', 'string', 'max:30'],
+            'nama' => ['required', 'string', 'max:100'],
+            'no_wa' => ['required', 'string', 'max:20'],
+            'email' => ['nullable', 'email', 'max:100'],
             'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
             'usia' => ['required', 'integer', 'min:0', 'max:120'],
             'agama' => ['required', 'string', 'max:50'],
@@ -195,23 +197,28 @@ class PesanTiket extends Page
 
         $messages = [
             'nama.required' => 'Nama lengkap pemesan wajib diisi.',
+            'nama.max' => 'Nama lengkap pemesan maksimal 100 karakter.',
             'no_wa.required' => 'Nomor WhatsApp wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.max' => 'Alamat email maksimal 100 karakter.',
             'usia.required' => 'Usia pemesan wajib diisi untuk menentukan tarif tiket.',
             'usia.integer' => 'Usia pemesan harus berupa angka.',
         ];
 
         foreach ($this->rombongan as $idx => $anggota) {
             $no = $idx + 1;
-            $rules["rombongan.{$idx}.nama"] = ['required', 'string', 'max:150'];
+            $rules["rombongan.{$idx}.nama"] = ['required', 'string', 'max:100'];
             $rules["rombongan.{$idx}.jenis_kelamin"] = ['required', 'in:Laki-laki,Perempuan'];
             $rules["rombongan.{$idx}.usia"] = ['required', 'integer', 'min:0', 'max:120'];
             $rules["rombongan.{$idx}.agama"] = ['required', 'string', 'max:50'];
             $rules["rombongan.{$idx}.warga_negara"] = ['required', 'in:WNI,WNA'];
 
             $messages["rombongan.{$idx}.nama.required"] = "Nama anggota rombongan #{$no} wajib diisi.";
+            $messages["rombongan.{$idx}.nama.max"] = "Nama anggota rombongan #{$no} maksimal 100 karakter.";
             $messages["rombongan.{$idx}.usia.required"] = "Usia anggota rombongan #{$no} wajib diisi.";
         }
 
+        $this->email = trim($this->email);
         $this->validate($rules, $messages);
 
         $nowWita = now()->timezone('Asia/Makassar')->locale('id');
@@ -228,6 +235,7 @@ class PesanTiket extends Page
         $pesertaList[] = [
             'nama' => trim($this->nama),
             'no_wa' => trim($this->no_wa),
+            'email' => filled($this->email) ? strtolower(trim($this->email)) : null,
             'jenis_kelamin' => $this->jenis_kelamin,
             'usia' => (int) $this->usia,
             'agama' => $this->agama,
@@ -296,29 +304,43 @@ class PesanTiket extends Page
                 }
             }
 
-            // 2. Pengunjung
+            // 2. Pengunjung (Opsi B: pakai ulang id_pengunjung jika email sudah terdaftar)
             $idPengunjung = null;
             if (Schema::hasTable('pengunjung')) {
                 $pCols = Schema::getColumnListing('pengunjung');
-                $pInsert = [];
-                if (in_array('nama_lengkap', $pCols, true)) {
-                    $pInsert['nama_lengkap'] = $pesertaList[0]['nama'];
-                } elseif (in_array('nama', $pCols, true)) {
-                    $pInsert['nama'] = $pesertaList[0]['nama'];
-                }
-                if (in_array('email', $pCols, true)) {
-                    $pInsert['email'] = 'loket.' . strtolower(Str::random(6)) . '@loket.tadahuwuk.id';
-                }
-                foreach ($pCols as $col) {
-                    if ($isPhoneCol($col)) {
-                        $pInsert[$col] = $pesertaList[0]['no_wa'];
+                $emailPemesan = $pesertaList[0]['email'];
+
+                if ($emailPemesan !== null && in_array('email', $pCols, true)) {
+                    $existing = DB::table('pengunjung')
+                        ->where('email', $emailPemesan)
+                        ->first();
+                    if ($existing) {
+                        $existingArr = (array) $existing;
+                        $idPengunjung = $existingArr['id_pengunjung'] ?? $existingArr['id'] ?? null;
                     }
                 }
-                if (in_array('password', $pCols, true)) {
-                    $pInsert['password'] = bcrypt(Str::random(16));
+
+                if (! $idPengunjung) {
+                    $pInsert = [];
+                    if (in_array('nama_lengkap', $pCols, true)) {
+                        $pInsert['nama_lengkap'] = $pesertaList[0]['nama'];
+                    } elseif (in_array('nama', $pCols, true)) {
+                        $pInsert['nama'] = $pesertaList[0]['nama'];
+                    }
+                    if (in_array('email', $pCols, true)) {
+                        $pInsert['email'] = $emailPemesan;
+                    }
+                    foreach ($pCols as $col) {
+                        if ($isPhoneCol($col)) {
+                            $pInsert[$col] = $pesertaList[0]['no_wa'];
+                        }
+                    }
+                    if (in_array('password', $pCols, true)) {
+                        $pInsert['password'] = bcrypt(Str::random(16));
+                    }
+                    $pInsert = $this->fillMissingDefaults('pengunjung', $pInsert, $nowWita, $stafId, $kodeTiket);
+                    $idPengunjung = DB::table('pengunjung')->insertGetId($pInsert);
                 }
-                $pInsert = $this->fillMissingDefaults('pengunjung', $pInsert, $nowWita, $stafId, $kodeTiket);
-                $idPengunjung = DB::table('pengunjung')->insertGetId($pInsert);
             }
 
             // 3. Pemesanan tiket
@@ -564,6 +586,7 @@ class PesanTiket extends Page
     {
         $this->nama = '';
         $this->no_wa = '';
+        $this->email = '';
         $this->jenis_kelamin = 'Perempuan';
         $this->usia = '';
         $this->agama = 'Hindu';
