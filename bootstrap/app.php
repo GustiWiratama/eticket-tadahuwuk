@@ -11,13 +11,13 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
+    ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: [
             'midtrans/callback',
         ]);
-    ->withMiddleware(function (Middleware $middleware): void {
+
+        // Jangan mengganggu alur login panel Filament (staf).
         $middleware->redirectGuestsTo(function (Request $request): string {
-            // Jangan mengganggu alur login panel Filament (staf).
             if ($request->is('tadahuwuk-pengelola', 'tadahuwuk-pengelola/*')) {
                 return '/tadahuwuk-pengelola/login';
             }
@@ -38,5 +38,3 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();
-
-   
