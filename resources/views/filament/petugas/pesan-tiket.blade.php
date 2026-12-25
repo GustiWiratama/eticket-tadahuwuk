@@ -109,11 +109,11 @@
                             </div>
                             @if($sudahCheckin)
                                 <span style="display: inline-block; background-color: #e6f4ec; color: #1f6e43; font-size: 11.5px; font-weight: 600; padding: 5px 14px; border-radius: 8px;">
-                                    Sudah Scan
+                                    Sudah Masuk
                                 </span>
                             @else
                                 <span style="display: inline-block; background-color: #fbf0d9; color: #9c6f19; font-size: 11.5px; font-weight: 600; padding: 5px 14px; border-radius: 8px;">
-                                    Belum Scan
+                                    Belum Masuk
                                 </span>
                             @endif
                         </div>
@@ -410,6 +410,7 @@
                                 >
                                     <option value="Perempuan">Perempuan</option>
                                     <option value="Laki-laki">Laki-laki</option>
+                                    <option value="Tidak ingin memberitahu">Tidak ingin memberitahu</option>
                                 </select>
                             </div>
 
@@ -441,6 +442,7 @@
                                     <option value="Katolik">Katolik</option>
                                     <option value="Buddha">Buddha</option>
                                     <option value="Konghucu">Konghucu</option>
+                                    <option value="Tidak ingin memberitahu">Tidak ingin memberitahu</option>
                                 </select>
                             </div>
 
