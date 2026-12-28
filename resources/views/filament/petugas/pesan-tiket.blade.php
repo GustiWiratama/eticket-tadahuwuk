@@ -368,13 +368,14 @@
                                 <label style="display: block; font-size: 11px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
                                     Nomor WhatsApp <span style="color: #dc2626;">*</span>
                                 </label>
-                                <div style="position: relative; display: flex; align-items: center;">
-                                    <x-heroicon-o-chat-bubble-oval-left style="position: absolute; left: 12px; width: 16px; height: 16px; color: #8c9893; pointer-events: none;" />
+                                <div wire:ignore class="tu-wa-wrapper">
+                                    <input type="hidden" id="wa-kode-negara" wire:model="kode_negara" value="+62">
                                     <input
-                                        type="text"
+                                        id="wa-petugas-input"
+                                        type="tel"
                                         wire:model="no_wa"
-                                        placeholder="0812 3456 7890"
-                                        style="width: 100%; padding: 10px 12px 10px 36px; border: 1px solid #e5e1d8; border-radius: 10px; font-size: 13px; color: #13332b; outline: none;"
+                                        placeholder="812 3456 7890"
+                                        style="width: 100%; padding-top: 10px; padding-bottom: 10px; padding-right: 12px; border: 1px solid #e5e1d8; border-radius: 10px; font-size: 13px; color: #13332b; background: #ffffff; outline: none;"
                                     >
                                 </div>
                             </div>
@@ -663,4 +664,9 @@
             </div>
         @endif
     </div>
+    @vite(['resources/js/pesan-tiket.js'])
+    <style>
+        .tu-wa-wrapper .iti { width: 100%; display: block; }
+        .iti--container { z-index: 9999; }
+    </style>
 </x-filament-panels::page>

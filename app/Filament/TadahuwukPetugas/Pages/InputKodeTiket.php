@@ -142,7 +142,7 @@ class InputKodeTiket extends Page
             }
 
             $usia = (int) ($d['umur'] ?? $d['usia'] ?? 0);
-            $hargaNominal = (int) ($d['harga_dikenakan'] ?? $d['harga_satuan'] ?? $d['subtotal'] ?? $hargaRow['harga'] ?? ($usia < 5 ? 0 : 35000));
+            $hargaNominal = (int) ($d['harga_dikenakan'] ?? $d['harga_satuan'] ?? $d['subtotal'] ?? $hargaRow['harga'] ?? ($usia < 5 ? 0 : 15000));
             $kategori = $hargaRow['nama_kategori'] ?? $hargaRow['kategori'] ?? ($hargaNominal === 0 ? 'Anak' : 'Reguler');
 
             $waktuVerifRaw = $verifRow

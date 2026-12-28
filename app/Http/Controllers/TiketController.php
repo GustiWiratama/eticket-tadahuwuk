@@ -27,7 +27,7 @@ class TiketController extends Controller
     public function create()
     {
         $kategoriDewasa = HargaTiket::where('umur_min', '>=', 5)->orderBy('umur_min')->first();
-        $hargaDewasa = $kategoriDewasa ? (int) $kategoriDewasa->harga : 35000;
+        $hargaDewasa = $kategoriDewasa ? (int) $kategoriDewasa->harga : 15000;
 
         // Ambil peta kuota harian mulai hari ini
         $kuotaMap = KuotaHarian::where('tanggal_kunjungan', '>=', now()->toDateString())
