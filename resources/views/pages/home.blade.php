@@ -8,20 +8,27 @@
 <!-- HERO -->
 <section id="beranda"
     class="relative flex min-h-screen items-center overflow-hidden bg-[#153e34]">
-    <img src="{{ asset('images/hero-tadah-uwuk.jpg') }}"
-        alt="Suasana Pengelukatan Tadah Uwuk"
-        class="absolute inset-0 h-full w-full object-cover">
+
+    <div id="hero-parallax"
+        class="absolute inset-0 bg-center bg-cover"
+        style="background-image: url('{{ asset('images/hero-tadah-uwuk.jpg') }}');">
+    </div>
+
     <div class="absolute inset-0 bg-gradient-to-r from-[#092b25]/90 via-[#092b25]/60 to-transparent"></div>
+
     <div class="relative mx-auto w-full max-w-7xl px-7 py-24">
         <div class="max-w-xl text-[#f8f4e9]">
-            <h1 class="font-display text-4xl font-bold leading-tight md:text-6xl">
+            <h1 data-aos="fade-up" data-aos-duration="1000"
+                class="font-display text-4xl font-bold leading-tight md:text-6xl">
                 Kembali hening,<br>
                 kembali pada <span class="text-[#e5bd65]">diri.</span>
             </h1>
+
             <p class="mt-6 max-w-md text-sm leading-relaxed text-white/80">
                 Temukan makna penglukatan, nikmati ketenangan alam,
                 dan jalani tradisi dengan penuh kesadaran.
             </p>
+
             <div class="mt-8 flex flex-wrap gap-3">
                 <a href="#tiket"
                     class="bg-[#f5f0e6] px-6 py-3 text-xs font-semibold text-[#174437] transition hover:bg-[#e5bd65]">
@@ -36,15 +43,19 @@
     </div>
 </section>
 
+
+
 <!-- INTRODUCTION -->
 <section id="informasi" class="bg-[#f4f1e8] px-6 py-20 md:py-28">
     <div class="mx-auto max-w-6xl">
+
         <div class="grid gap-8 md:grid-cols-2 md:items-start">
-            <h2 class="font-display text-3xl font-bold leading-tight text-[#19483d] md:text-5xl">
+            <h2 data-aos="fade-right" class="font-display text-3xl font-bold leading-tight text-[#19483d] md:text-5xl">
                 Sebuah perjalanan<br>
                 untuk <span class="text-[#d9ae55]">menjernihkan.</span>
             </h2>
-            <div>
+
+            <div data-aos="fade-right">
                 <p class="max-w-md text-sm leading-relaxed text-[#69756d]">
                     Penglukatan adalah tradisi penyucian diri dengan
                     sarana air suci. Lebih dari sebuah ritual, ia adalah
@@ -59,9 +70,11 @@
         </div>
 
         <!-- NILAI UTAMA -->
-        <div class="mt-16 grid gap-10 md:grid-cols-3">
-            <div>
-                <span class="text-xl text-[#19483d]"><x-fas-water class="w-6 h-6" /></span>
+        <div class="mt-16 grid gap-8 md:grid-cols-3 md:gap-10">
+            <div data-aos="fade-up" data-aos-delay="0">
+                <span class="text-xl text-[#19483d]">
+                    <x-fas-water class="h-6 w-6" />
+                </span>
                 <h3 class="mt-4 font-display text-xl font-bold text-[#19483d]">
                     Air suci alami
                 </h3>
@@ -70,8 +83,11 @@
                     dari tradisi penyucian.
                 </p>
             </div>
-            <div>
-                <span class="text-xl text-[#19483d]"><x-fas-pray class="w-6 h-6" /></span>
+
+            <div data-aos="fade-up" data-aos-delay="200">
+                <span class="text-xl text-[#19483d]">
+                    <x-fas-pray class="h-6 w-6" />
+                </span>
                 <h3 class="mt-4 font-display text-xl font-bold text-[#19483d]">
                     Ritual Penuh Makna
                 </h3>
@@ -80,8 +96,11 @@
                     lebih sadar dan menghargai diri.
                 </p>
             </div>
-            <div>
-                <span class="text-xl text-[#19483d]"><x-fas-heart class="w-6 h-6" /></span>
+
+            <div data-aos="fade-up" data-aos-delay="400">
+                <span class="text-xl text-[#19483d]">
+                    <x-fas-heart class="h-6 w-6" />
+                </span>
                 <h3 class="mt-4 font-display text-xl font-bold text-[#19483d]">
                     Kunjungan nyaman
                 </h3>
@@ -91,8 +110,56 @@
                 </p>
             </div>
         </div>
+
+        <!-- FASILITAS -->
+        <div class="mt-20 border-t border-[#e5dfd1] pt-14">
+            <div class="mb-9 text-center">
+                <p class="text-sm font-bold uppercase tracking-widest text-[#b18b43]">
+                    Fasilitas
+                </p>
+                <h2 class="mt-2 font-display text-2xl font-bold text-[#19483d] md:text-3xl">
+                    Kenyamanan Selama Berkunjung
+                </h2>
+                <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#858c82]">
+                    Fasilitas yang tersedia untuk menunjang kenyamanan pengunjung
+                    selama menikmati pengalaman penglukatan.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                <div data-aos="fade-up" data-aos-delay="0" class="rounded-xl border border-[#e5dfd1] bg-white p-5 text-center transition duration-300 hover:-translate-y-1 hover:shadow-md">
+                    <x-fas-toilet class="mx-auto h-7 w-7 text-[#b18b43]" />
+                    <h3 class="mt-4 font-display font-bold text-[#19483d]">
+                        Kamar Mandi
+                    </h3>
+                </div>
+
+                <div data-aos="fade-up" data-aos-delay="150" class="rounded-xl border border-[#e5dfd1] bg-white p-5 text-center transition duration-300 hover:-translate-y-1 hover:shadow-md">
+                    <x-fas-key class="mx-auto h-7 w-7 text-[#b18b43]" />
+                    <h3 class="mt-4 font-display font-bold text-[#19483d]">
+                        Loker
+                    </h3>
+                </div>
+
+                <div data-aos="fade-up" data-aos-delay="300" class="rounded-xl border border-[#e5dfd1] bg-white p-5 text-center transition duration-300 hover:-translate-y-1 hover:shadow-md">
+                    <x-fas-door-open class="mx-auto h-7 w-7 text-[#b18b43]" />
+                    <h3 class="mt-4 font-display font-bold text-[#19483d]">
+                        Ruang Ganti
+                    </h3>
+                </div>
+
+                <div data-aos="fade-up" data-aos-delay="450" class="rounded-xl border border-[#e5dfd1] bg-white p-5 text-center transition duration-300 hover:-translate-y-1 hover:shadow-md">
+                    <x-fas-shower class="mx-auto h-7 w-7 text-[#b18b43]" />
+                    <h3 class="mt-4 font-display font-bold text-[#19483d]">
+                        Tempat Bilas
+                    </h3>
+                </div>
+            </div>
+        </div>
+
     </div>
 </section>
+
 
 <!-- AGENDA DAN KEPADATAN -->
 <section id="agenda" class="bg-[#123e33] px-6 py-20 text-[#f4f1e8] md:py-28">
@@ -106,27 +173,35 @@
                 Pada hari suci tertentu, jam kunjungan dapat berubah
                 untuk memberi ruang bagi kegiatan persembahyangan.
             </p>
-            <div class="mt-10 max-w-md divide-y divide-white/10">
-                <div class="flex items-center gap-5 py-4">
-                    <span class="text-xs text-[#e5bd65]">04 Apr</span>
-                    <span class="font-display text-lg">Purnama Kadasa</span>
-                </div>
-                <div class="flex items-center gap-5 py-4">
-                    <span class="text-xs text-[#e5bd65]">12 Apr</span>
-                    <span class="font-display text-lg">Tilem Kadasa</span>
-                </div>
-                <div class="flex items-center gap-5 py-4">
-                    <span class="text-xs text-[#e5bd65]">01 Sep</span>
-                    <span class="font-display text-lg">Pagerwesi</span>
-                </div>
-                <div class="flex items-center gap-5 py-4">
-                    <span class="text-xs text-[#e5bd65]">02 Okt</span>
-                    <span class="font-display text-lg">Purnama Kadasa</span>
-                </div>
+            <div data-aos="fade-right" class="mt-10 max-w-md divide-y divide-white/10">
+                @forelse ($hariSuci as $event)
+                    <div class="flex items-center gap-5 py-4">
+
+                        <span class="text-lg text-[#e5bd65]">
+                            {{ \Carbon\Carbon::parse($event->tanggal_event)->format('d M') }}
+                        </span>
+
+                        <div>
+                            <span class="font-display text-3xl">
+                                {{ $event->nama_event }}
+                            </span>
+
+                            @if ($event->waktu_event)
+                                <p class="mt-1 text-xs text-white/50">
+                                    {{ substr($event->waktu_event, 0, 5) }} WITA
+                                </p>
+                            @endif
+                        </div>
+
+                    </div>
+                @empty
+                    <div class="py-6">
+                        <p class="text-sm text-white/50">
+                            Belum ada informasi Hari Suci yang tersedia.
+                        </p>
+                    </div>
+                @endforelse
             </div>
-            <p class="mt-4 text-xs text-white/40">
-                *Jadwal di atas merupakan data contoh.
-            </p>
         </div>
 
         <!-- STATUS KEPADATAN -->
@@ -135,21 +210,42 @@
                 Periksa kondisi kawasan sebelum berkunjung
                 agar perjalanan lebih nyaman.
             </p>
+
             <div class="bg-[#f4f1e8] p-6 text-[#19483d] shadow-xl">
+
                 <p class="text-[9px] font-bold uppercase tracking-widest">
-                    ● Kepadatan saat ini
+                    <span style="color: {{ $kepadatan['warna'] }}">●</span>
+                    Kepadatan saat ini
                 </p>
+
                 <h3 class="mt-4 font-display text-3xl">
-                    Sedang
+                    {{ $kepadatan['label'] }}
                 </h3>
+
                 <div class="mt-4 h-2 overflow-hidden rounded-full bg-stone-300">
-                    <div class="h-full w-1/2 rounded-full bg-[#d9ae55]"></div>
+                    <div class="h-full rounded-full transition-all duration-700"
+                        style="
+                            width: {{ $kepadatan['persen'] }}%;
+                            background-color: {{ $kepadatan['warna'] }};
+                        ">
+                    </div>
                 </div>
-                <p class="mt-4 text-[10px] text-[#899087]">
-                    Estimasi jumlah pengunjung di area wisata.
-                </p>
-                <p class="mt-3 text-[9px] text-[#899087]">
-                    *Status merupakan data sementara.
+
+                <div class="mt-5 flex items-center gap-3">
+                    <x-fas-users class="h-6 w-6 text-[#b18b43]" />
+
+                    <div>
+                        <p class="text-xl font-bold">
+                            {{ $kepadatan['jumlah'] }} orang
+                        </p>
+                        <p class="text-[10px] text-[#899087]">
+                            Diperkirakan berada di area wisata
+                        </p>
+                    </div>
+                </div>
+
+                <p class="mt-4 text-[9px] text-[#899087]">
+                    *Estimasi berdasarkan durasi kunjungan 2 jam terakhir.
                 </p>
             </div>
         </div>
@@ -282,13 +378,13 @@
                     </div>
                     <div>
                         <span class="absolute -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#d9ae55] text-xs font-bold text-white">3</span>
-                        <h3 class="font-display font-bold text-[#19483d]">Dekati Air Suci</h3>
-                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Dengarkan arahan dan jaga kebersihan area selama prosesi berlangsung.</p>
+                        <h3 class="font-display font-bold text-[#19483d]">Bersihkan dan Tenangkan Pikiran</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Melakukan perendaman pada kolam koi (Opsional)</p>
                     </div>
                     <div>
                         <span class="absolute -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#d9ae55] text-xs font-bold text-white">4</span>
-                        <h3 class="font-display font-bold text-[#19483d]">Jalani Prosesi Melukat</h3>
-                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Ikuti arahan pemandu dan sesuaikan dengan aturan yang berlaku.</p>
+                        <h3 class="font-display font-bold text-[#19483d]">Penglukatan Kolam Utama</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-[#858c82]">Melakukan proses pengelukatan pada kolam utama (5 pancuran) dari kiri ke kanan.</p>
                     </div>
                     <div>
                         <span class="absolute -left-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#d9ae55] text-xs font-bold text-white">5</span>
@@ -400,6 +496,10 @@
                 </div>
                 <div class="flex gap-4">
                     <span><x-fab-instagram class="w-6 h-6 text-gray-500" /></span>
+                    <p>@tadahuwuk</p>
+                </div>
+                <div class="flex gap-4">
+                    <span><x-fab-tiktok class="h-6 w-6 text-gray-500" /></span>
                     <p>@tadahuwuk</p>
                 </div>
                 <div class="flex gap-4">
@@ -569,6 +669,32 @@
 </footer>
 
 <script>
+
+const hero = document.getElementById('beranda');
+const background = document.getElementById('hero-parallax');
+
+let ticking = false;
+
+function updateParallax() {
+    const scrollPosition = window.scrollY;
+    const heroHeight = hero.offsetHeight;
+
+    if (scrollPosition <= heroHeight) {
+        const movement = scrollPosition * 0.55;
+
+        background.style.transform = `translate3d(0, ${movement}px, 0) scale(1.1)`;
+    }
+
+    ticking = false;
+}
+
+window.addEventListener('scroll', () => {
+    if (!ticking) {
+        window.requestAnimationFrame(updateParallax);
+        ticking = true;
+    }
+}, { passive: true });
+
 // Inisialisasi carousel panduan
 const initPanduanCarousel = function () {
     const carousel = document.getElementById('panduan-carousel');

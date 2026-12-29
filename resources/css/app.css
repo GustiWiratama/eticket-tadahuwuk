@@ -29,3 +29,8 @@ section[id] {
 .iti {
     width: 100%;
 }
+
+#hero-parallax {
+    will-change: transform;
+    transform: translate3d(0, 0, 0) scale(1.1);
+}
