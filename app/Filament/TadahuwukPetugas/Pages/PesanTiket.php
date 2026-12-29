@@ -29,6 +29,7 @@ class PesanTiket extends Page
     // Data Pemesan Utama (usia default kosong agar ringkasan mulai dari 0)
     public string $nama = '';
     public string $no_wa = '';
+    public string $kode_negara = '+62';
     public string $email = '';
     public string $jenis_kelamin = 'Perempuan';
     public string|int|null $usia = '';
@@ -80,10 +81,10 @@ class PesanTiket extends Page
             }
         }
 
-        return 35000;
+        return 15000;
     }
 
-    public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = null): array
+public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = null): array
     {
         if ($usia === '' || $usia === null || ! is_numeric($usia)) {
             return [
@@ -97,20 +98,31 @@ class PesanTiket extends Page
         $umur = max(0, (int) $usia);
         $tarifDewasa ??= $this->getTarifDewasa();
 
+        $fallbackIdDewasa = null;
+        $fallbackIdAnak = null;
+
         if (Schema::hasTable('harga_tiket')) {
-            $hargaRows = DB::table('harga_tiket')->get();
+            $hargaRows = DB::table('harga_tiket')->orderByDesc('umur_min')->get();
             foreach ($hargaRows as $r) {
                 $arr = (array) $r;
+                $nominal = (int) ($arr['harga'] ?? 0);
+                $idHarga = $arr['id_harga'] ?? null;
+
+                if ($nominal > 0 && $fallbackIdDewasa === null) {
+                    $fallbackIdDewasa = $idHarga;
+                } elseif ($nominal === 0 && $fallbackIdAnak === null) {
+                    $fallbackIdAnak = $idHarga;
+                }
+
                 $min = (int) ($arr['umur_min'] ?? 0);
                 $max = isset($arr['umur_max']) && $arr['umur_max'] !== null ? (int) $arr['umur_max'] : 999;
 
                 if ($umur >= $min && $umur <= $max) {
-                    $nominal = (int) ($arr['harga'] ?? 0);
                     return [
                         'terisi' => true,
                         'kategori' => $nominal === 0 ? 'anak' : 'dewasa',
                         'harga' => $nominal,
-                        'id_harga' => $arr['id_harga'] ?? null,
+                        'id_harga' => $idHarga,
                     ];
                 }
             }
@@ -121,7 +133,7 @@ class PesanTiket extends Page
                 'terisi' => true,
                 'kategori' => 'anak',
                 'harga' => 0,
-                'id_harga' => null,
+                'id_harga' => $fallbackIdAnak,
             ];
         }
 
@@ -129,7 +141,7 @@ class PesanTiket extends Page
             'terisi' => true,
             'kategori' => 'dewasa',
             'harga' => $tarifDewasa,
-            'id_harga' => null,
+            'id_harga' => $fallbackIdDewasa,
         ];
     }
 
@@ -188,6 +200,7 @@ class PesanTiket extends Page
         $rules = [
             'nama' => ['required', 'string', 'max:100'],
             'no_wa' => ['required', 'string', 'max:20'],
+            'kode_negara' => ['nullable', 'string', 'max:10', 'regex:/^\+\d{1,5}$/'],
             'email' => ['nullable', 'email', 'max:100'],
             'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
             'usia' => ['required', 'integer', 'min:0', 'max:120'],
@@ -231,10 +244,15 @@ class PesanTiket extends Page
 
         $pesertaList = [];
 
+        $kodeNegara = preg_match('/^\+\d{1,5}$/', trim($this->kode_negara)) ? trim($this->kode_negara) : '+62';
+        $rawWa = preg_replace('/[^0-9]/', '', $this->no_wa) ?? '';
+        $rawWa = ltrim($rawWa, '0');
+        $noWaLengkap = $kodeNegara . $rawWa;
+
         $infoPemesan = $this->hitungTiketByUsia($this->usia, $tarifDewasa);
         $pesertaList[] = [
             'nama' => trim($this->nama),
-            'no_wa' => trim($this->no_wa),
+            'no_wa' => $noWaLengkap,
             'email' => filled($this->email) ? strtolower(trim($this->email)) : null,
             'jenis_kelamin' => $this->jenis_kelamin,
             'usia' => (int) $this->usia,
@@ -249,7 +267,7 @@ class PesanTiket extends Page
             $infoAnggota = $this->hitungTiketByUsia($anggota['usia'], $tarifDewasa);
             $pesertaList[] = [
                 'nama' => trim($anggota['nama']),
-                'no_wa' => trim($this->no_wa),
+                'no_wa' => $noWaLengkap,
                 'jenis_kelamin' => $anggota['jenis_kelamin'],
                 'usia' => (int) $anggota['usia'],
                 'agama' => $anggota['agama'],
@@ -291,7 +309,7 @@ class PesanTiket extends Page
                     }
                     foreach (['kuota_harian', 'kuota_maksimal', 'kapasitas', 'total_kuota', 'kuota'] as $kCol) {
                         if (in_array($kCol, $kuotaCols, true)) {
-                            $kuotaInsert[$kCol] = 500;
+                            $kuotaInsert[$kCol] = 100;
                         }
                     }
                     foreach (['kuota_terpakai', 'terpakai'] as $tCol) {
@@ -417,7 +435,13 @@ class PesanTiket extends Page
 
             // 5. Detail pemesanan
             $detCols = Schema::getColumnListing('detail_pemesanan');
-            $defaultIdHarga = Schema::hasTable('harga_tiket') ? DB::table('harga_tiket')->value('id_harga') : null;
+            $hasHargaTable = Schema::hasTable('harga_tiket');
+            $defaultIdHargaDewasa = $hasHargaTable
+                ? (DB::table('harga_tiket')->where('harga', '>', 0)->orderBy('umur_min')->value('id_harga') ?? DB::table('harga_tiket')->value('id_harga'))
+                : null;
+            $defaultIdHargaAnak = $hasHargaTable
+                ? (DB::table('harga_tiket')->where('harga', 0)->orderBy('umur_min')->value('id_harga') ?? $defaultIdHargaDewasa)
+                : null;
             $detailIds = [];
 
             foreach ($pesertaList as $person) {
@@ -425,7 +449,14 @@ class PesanTiket extends Page
                     'id_pemesanan' => $idPemesanan,
                 ];
                 if (in_array('id_harga', $detCols, true)) {
-                    $detInsert['id_harga'] = $person['id_harga'] ?? $defaultIdHarga;
+                    $fallbackId = (($person['usia'] ?? 5) < 5) ? $defaultIdHargaAnak : $defaultIdHargaDewasa;
+                    $resolvedIdHarga = $person['id_harga'] ?? $fallbackId;
+
+                    if ($resolvedIdHarga === null) {
+                        throw new \RuntimeException('Tabel harga_tiket masih kosong. Isi minimal 1 kategori harga terlebih dahulu.');
+                    }
+
+                    $detInsert['id_harga'] = $resolvedIdHarga;
                 }
                 if (in_array('nama_pengunjung', $detCols, true)) {
                     $detInsert['nama_pengunjung'] = $person['nama'];
@@ -501,13 +532,7 @@ class PesanTiket extends Page
             'sudah_checkin' => false,
         ];
 
-        $this->showDetailView = true;
-
-        Notification::make()
-            ->title('Pemesanan Tiket Berhasil Disimpan')
-            ->body("Kode e-tiket {$kodeTiket} ({$totalTiket} tiket) telah tercatat pada Data Tiket.")
-            ->success()
-            ->send();
+      $this->validasiMasukLangsung();
     }
 
     public function validasiMasukLangsung(): void
@@ -586,6 +611,8 @@ class PesanTiket extends Page
     {
         $this->nama = '';
         $this->no_wa = '';
+        $this->kode_negara = '+62';
+        $this->dispatch('reset-wa-petugas');
         $this->email = '';
         $this->jenis_kelamin = 'Perempuan';
         $this->usia = '';

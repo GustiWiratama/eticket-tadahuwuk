@@ -6,12 +6,16 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-input: [
-    'resources/css/app.css',
-    'resources/js/app.js',
-    'resources/css/filament/tadahuwuk-petugas/theme.css',
-    'resources/css/filament/tadahuwuk-pengelola/theme.css',
-],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.js',
+                'resources/js/create.js',
+                'resources/js/detail-pemesanan.js',
+                'resources/js/e-ticket.js',
+                'resources/js/pesan-tiket.js',
+                'resources/css/filament/tadahuwuk-petugas/theme.css',
+                'resources/css/filament/tadahuwuk-pengelola/theme.css',
+            ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
@@ -27,22 +31,3 @@ input: [
         },
     },
 });
-
-laravel({
-    input: [
-        'resources/css/app.css',
-        'resources/js/app.js',
-        'resources/js/create.js',
-    ],
-    refresh: true,
-});
-
-laravel({
-    input: [
-        'resources/css/app.css',
-        'resources/js/app.js',
-        'resources/js/detail-pemesanan.js',
-    ],
-    refresh: true,
-});
-

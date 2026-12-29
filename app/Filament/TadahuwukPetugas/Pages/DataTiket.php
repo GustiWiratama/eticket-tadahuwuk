@@ -213,12 +213,12 @@ class DataTiket extends Page
         $tiketTerjual = $aktifToday->sum('jumlah');
         $pendapatan = $aktifToday->sum('total');
 
-        $kuotaMaks = 500;
+        $kuotaMaks = 100;
         if (Schema::hasTable('kuota_harian') && Schema::hasColumn('kuota_harian', 'tanggal_kunjungan')) {
             $kuotaRow = DB::table('kuota_harian')->where('tanggal_kunjungan', $today)->first();
             if ($kuotaRow) {
                 $kArr = (array) $kuotaRow;
-                $kuotaMaks = (int) ($kArr['kuota_harian'] ?? $kArr['kuota_maksimal'] ?? $kArr['kapasitas'] ?? $kArr['total_kuota'] ?? $kArr['kuota'] ?? 500);
+                $kuotaMaks = (int) ($kArr['kuota_harian'] ?? $kArr['kuota_maksimal'] ?? $kArr['kapasitas'] ?? $kArr['total_kuota'] ?? $kArr['kuota'] ?? 100);
             }
         }
 

@@ -139,7 +139,7 @@ class DashboardAdmin extends BaseDashboard
             }
 
             $usia = (int) ($d['umur'] ?? $d['usia'] ?? 0);
-            $hargaNominal = (int) ($d['harga_dikenakan'] ?? $d['harga_satuan'] ?? $d['subtotal'] ?? $hargaRow['harga'] ?? ($usia < 5 ? 0 : 35000));
+            $hargaNominal = (int) ($d['harga_dikenakan'] ?? $d['harga_satuan'] ?? $d['subtotal'] ?? $hargaRow['harga'] ?? ($usia < 5 ? 0 : 15000));
             $kategori = $hargaRow['nama_kategori'] ?? $hargaRow['kategori'] ?? ($hargaNominal === 0 ? 'Anak' : 'Reguler');
 
             $waktuVerifRaw = $verifRow
@@ -348,8 +348,8 @@ class DashboardAdmin extends BaseDashboard
         $now = now()->timezone('Asia/Makassar')->locale('id');
         $today = $now->toDateString();
 
-        // Tarif dewasa dari tabel harga_tiket (fallback 35.000)
-        $hargaDewasa = 35000;
+        // Tarif dewasa dari tabel harga_tiket (fallback 15.000)
+        $hargaDewasa = 15000;
         if (Schema::hasTable('harga_tiket')) {
             $hargaRow = DB::table('harga_tiket')->where('harga', '>', 0)->orderBy('umur_min')->first();
             if ($hargaRow) {
@@ -357,13 +357,13 @@ class DashboardAdmin extends BaseDashboard
             }
         }
 
-        // Kapasitas kuota hari ini dari tabel kuota_harian (fallback 500)
-        $kuotaMaks = 500;
+        // Kapasitas kuota hari ini dari tabel kuota_harian (fallback 100)
+        $kuotaMaks = 100;
         if (Schema::hasTable('kuota_harian') && Schema::hasColumn('kuota_harian', 'tanggal_kunjungan')) {
             $kuotaRow = DB::table('kuota_harian')->where('tanggal_kunjungan', $today)->first();
             if ($kuotaRow) {
                 $kArr = (array) $kuotaRow;
-                $kuotaMaks = (int) ($kArr['kuota_harian'] ?? $kArr['kuota_maksimal'] ?? $kArr['kapasitas'] ?? $kArr['total_kuota'] ?? $kArr['kuota'] ?? 500);
+                $kuotaMaks = (int) ($kArr['kuota_harian'] ?? $kArr['kuota_maksimal'] ?? $kArr['kapasitas'] ?? $kArr['total_kuota'] ?? $kArr['kuota'] ?? 100);
             }
         }
 
@@ -527,12 +527,15 @@ class DashboardAdmin extends BaseDashboard
 
         // Hitung Kepadatan Pengunjung di Area
         $persenKepadatan = $kuotaMaks > 0 ? min(100, round(($sudahScan / $kuotaMaks) * 100, 1)) : 0;
-        if ($persenKepadatan < 30) {
+        if ($persenKepadatan < 25) {
             $labelKepadatan = 'Sepi';
             $warnaKepadatan = '#1f6e43';
-        } elseif ($persenKepadatan <= 70) {
+        } elseif ($persenKepadatan <= 50) {
             $labelKepadatan = 'Sedang';
             $warnaKepadatan = '#b59449';
+        } elseif ($persenKepadatan <= 75) {
+            $labelKepadatan = 'Ramai';
+            $warnaKepadatan = '#d97706';
         } else {
             $labelKepadatan = 'Ramai';
             $warnaKepadatan = '#b91c1c';

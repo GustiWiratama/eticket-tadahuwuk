@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const btnBayar = document.getElementById('btn-bayar-sekarang');
     const btnBayarLabel = document.getElementById('btn-bayar-label');
 
-    const hargaDewasa = parseInt(container?.dataset.hargaDewasa || '35000', 10);
+    const hargaDewasa = parseInt(container?.dataset.hargaDewasa || '15000', 10);
 
     function escapeHtml(val) {
         return String(val ?? '')
