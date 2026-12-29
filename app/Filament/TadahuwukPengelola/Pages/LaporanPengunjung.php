@@ -2,13 +2,13 @@
 
 namespace App\Filament\TadahuwukPengelola\Pages;
 
-use Filament\Pages\Page;
-use Filament\Support\Icons\Heroicon;
 use BackedEnum;
 use Carbon\Carbon;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\DB;
-use OpenSpout\Writer\XLSX\Writer;
 use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
 
 class LaporanPengunjung extends Page
 {
@@ -25,6 +25,10 @@ class LaporanPengunjung extends Page
         Heroicon::OutlinedChartBar;
 
     protected static ?int $navigationSort = 2;
+
+    protected const STATUS_BERHASIL = [
+        'berhasil', 'paid', 'settlement', 'capture', 'lunas',
+    ];
 
     // Periode default
     public string $periode = 'harian';
@@ -50,6 +54,37 @@ class LaporanPengunjung extends Page
             ->toDateString();
     }
 
+    // Helper: kunjungan terverifikasi hadir dalam rentang waktu
+    protected function queryKunjunganHadir(Carbon $mulai, Carbon $akhir)
+    {
+        return DB::table('verifikasi_kedatangan')
+            ->whereRaw('LOWER(TRIM(status_kehadiran)) = ?', ['hadir'])
+            ->whereBetween('waktu_verifikasi', [
+                $mulai->toDateTimeString(),
+                $akhir->toDateTimeString(),
+            ]);
+    }
+
+    // Helper: pembayaran berhasil dalam rentang waktu
+    // Memakai waktu_bayar dengan fallback waktu_transaksi agar record lunas tanpa waktu_bayar tetap terhitung
+    protected function queryPembayaranBerhasil(Carbon $mulai, Carbon $akhir)
+    {
+        $placeholders = implode(', ', array_fill(0, count(self::STATUS_BERHASIL), '?'));
+
+        return DB::table('transaksi_pembayaran')
+            ->whereRaw(
+                "LOWER(TRIM(status_pembayaran)) IN ({$placeholders})",
+                self::STATUS_BERHASIL
+            )
+            ->whereRaw(
+                'COALESCE(waktu_bayar, waktu_transaksi) BETWEEN ? AND ?',
+                [
+                    $mulai->toDateTimeString(),
+                    $akhir->toDateTimeString(),
+                ]
+            );
+    }
+
     // Mengubah pilihan periode
     public function pilihPeriode(string $periode): void
     {
@@ -57,7 +92,7 @@ class LaporanPengunjung extends Page
             'harian',
             'mingguan',
             'bulanan',
-            'tahunan'
+            'tahunan',
         ], true)) {
             return;
         }
@@ -110,7 +145,7 @@ class LaporanPengunjung extends Page
         $tanggal = match ($this->periode) {
             'harian' => $tanggal->subDay(),
             'mingguan' => $tanggal->subWeek(),
-            'bulanan' => $tanggal->subMonth(),
+            'bulanan' => $tanggal->subMonthNoOverflow(),
             'tahunan' => $tanggal->subYear(),
         };
 
@@ -126,7 +161,7 @@ class LaporanPengunjung extends Page
         $tanggal = match ($this->periode) {
             'harian' => $tanggal->addDay(),
             'mingguan' => $tanggal->addWeek(),
-            'bulanan' => $tanggal->addMonth(),
+            'bulanan' => $tanggal->addMonthNoOverflow(),
             'tahunan' => $tanggal->addYear(),
         };
 
@@ -169,12 +204,10 @@ class LaporanPengunjung extends Page
     // Menghitung total kunjungan sesuai periode
     public function getTotalKunjungan(): int
     {
-        return DB::table('verifikasi_kedatangan')
-            ->where('status_kehadiran', 'hadir')
-            ->whereBetween('waktu_verifikasi', [
-                $this->getTanggalMulai(),
-                $this->getTanggalAkhir(),
-            ])
+        return $this->queryKunjunganHadir(
+            $this->getTanggalMulai(),
+            $this->getTanggalAkhir()
+        )
             ->distinct()
             ->count('id_detail');
     }
@@ -182,18 +215,10 @@ class LaporanPengunjung extends Page
     // Menghitung total pendapatan sesuai periode
     public function getTotalPendapatan(): float
     {
-        return (float) DB::table('transaksi_pembayaran')
-            ->whereIn('status_pembayaran', [
-                'berhasil',
-                'paid',
-                'settlement',
-                'capture',
-            ])
-            ->whereBetween('waktu_bayar', [
-                $this->getTanggalMulai(),
-                $this->getTanggalAkhir(),
-            ])
-            ->sum('jumlah_bayar');
+        return (float) $this->queryPembayaranBerhasil(
+            $this->getTanggalMulai(),
+            $this->getTanggalAkhir()
+        )->sum('jumlah_bayar');
     }
 
     // Membagi periode menjadi beberapa bagian waktu
@@ -211,7 +236,6 @@ class LaporanPengunjung extends Page
         };
 
         for ($i = 0; $i < $jumlah; $i++) {
-
             $mulai = match ($this->periode) {
                 'harian' => $tanggal->copy()->addHours($i),
 
@@ -249,6 +273,7 @@ class LaporanPengunjung extends Page
 
         return $rentang;
     }
+
     // Mengambil data rekap sesuai halaman
     public function getDataRekap(): array
     {
@@ -261,39 +286,23 @@ class LaporanPengunjung extends Page
         $hasil = [];
 
         foreach ($rentang as $item) {
-
             $mulai = $item['mulai'];
             $akhir = $item['akhir'];
 
             // Menghitung jumlah pengunjung
-            $pengunjung = DB::table('verifikasi_kedatangan')
-                ->where('status_kehadiran', 'hadir')
-                ->whereBetween('waktu_verifikasi', [
-                    $mulai,
-                    $akhir,
-                ])
+            $pengunjung = $this->queryKunjunganHadir($mulai, $akhir)
                 ->distinct()
                 ->count('id_detail');
 
             // Mengambil pembayaran berhasil
-            $pembayaran = DB::table('transaksi_pembayaran')
-                ->whereIn('status_pembayaran', [
-                    'berhasil',
-                    'paid',
-                    'settlement',
-                    'capture',
-                ])
-                ->whereBetween('waktu_bayar', [
-                    $mulai,
-                    $akhir,
-                ]);
+            $pembayaran = $this->queryPembayaranBerhasil($mulai, $akhir);
 
             // Menghitung transaksi berhasil
             $transaksiBerhasil = (clone $pembayaran)
                 ->count('id_transaksi');
 
             // Menghitung pendapatan
-            $pendapatan = (clone $pembayaran)
+            $pendapatan = (float) (clone $pembayaran)
                 ->sum('jumlah_bayar');
 
             // Menghitung tiket yang terjual
@@ -315,7 +324,7 @@ class LaporanPengunjung extends Page
 
         return $hasil;
     }
-    
+
     // Menghitung jumlah seluruh baris rekap
     public function getJumlahDataRekap(): int
     {
@@ -361,6 +370,18 @@ class LaporanPengunjung extends Page
         );
     }
 
+    // Menjaga agar tanggal akhir tidak tertinggal di belakang tanggal mulai
+    public function updatedTanggalMulaiEkspor(): void
+    {
+        if (
+            preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->tanggalMulaiEkspor) &&
+            preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->tanggalAkhirEkspor) &&
+            $this->tanggalMulaiEkspor > $this->tanggalAkhirEkspor
+        ) {
+            $this->tanggalAkhirEkspor = $this->tanggalMulaiEkspor;
+        }
+    }
+
     // Membuka modal ekspor laporan
     public function bukaModalEkspor(): void
     {
@@ -380,7 +401,7 @@ class LaporanPengunjung extends Page
             id: 'modal-ekspor-laporan'
         );
     }
-    
+
     // Mengunduh laporan dalam format Excel
     public function unduhLaporan()
     {
@@ -451,13 +472,46 @@ class LaporanPengunjung extends Page
         // Membuat dan mengunduh file Excel
         return response()->streamDownload(
             function () use ($mulai, $akhir, $judul, $jenis) {
+                $kunjunganPerTanggal = collect();
+                $pembayaranPerTanggal = collect();
+                $tiketPerTanggal = collect();
+
+                if ($jenis !== 'pendapatan') {
+                    $kunjunganPerTanggal = $this->queryKunjunganHadir($mulai, $akhir)
+                        ->selectRaw('DATE(waktu_verifikasi) as tanggal, COUNT(DISTINCT id_detail) as total')
+                        ->groupByRaw('DATE(waktu_verifikasi)')
+                        ->pluck('total', 'tanggal');
+                }
+
+                if ($jenis !== 'kunjungan') {
+                    $pembayaranPerTanggal = $this->queryPembayaranBerhasil($mulai, $akhir)
+                        ->selectRaw(
+                            'DATE(COALESCE(waktu_bayar, waktu_transaksi)) as tanggal, COUNT(id_transaksi) as total_transaksi, SUM(jumlah_bayar) as total_pendapatan'
+                        )
+                        ->groupByRaw('DATE(COALESCE(waktu_bayar, waktu_transaksi))')
+                        ->get()
+                        ->keyBy('tanggal');
+
+                    $pemesananPerTanggal = $this->queryPembayaranBerhasil($mulai, $akhir)
+                        ->selectRaw(
+                            'DATE(COALESCE(waktu_bayar, waktu_transaksi)) as tanggal, id_pemesanan'
+                        )
+                        ->distinct();
+
+                    $tiketPerTanggal = DB::table('detail_pemesanan as dp')
+                        ->joinSub($pemesananPerTanggal, 'ptg', function ($join) {
+                            $join->on('dp.id_pemesanan', '=', 'ptg.id_pemesanan');
+                        })
+                        ->selectRaw('ptg.tanggal, COUNT(dp.id_detail) as total')
+                        ->groupBy('ptg.tanggal')
+                        ->pluck('total', 'tanggal');
+                }
 
                 $writer = new Writer();
 
                 $writer->openToFile('php://output');
 
                 try {
-
                     // Judul laporan
                     $writer->addRow(Row::fromValues([
                         'TADAH UWUK',
@@ -506,60 +560,25 @@ class LaporanPengunjung extends Page
                     $totalTransaksi = 0;
                     $totalPendapatan = 0;
 
-                    // Mengambil data setiap tanggal
+                    // Mengisi baris setiap tanggal dari hasil agregasi
                     for (
                         $tanggal = $mulai->copy();
                         $tanggal->lte($akhir);
                         $tanggal->addDay()
                     ) {
+                        $keyTanggal = $tanggal->toDateString();
+                        $rowPembayaran = $pembayaranPerTanggal->get($keyTanggal);
 
-                        $awalHari = $tanggal->copy()->startOfDay();
-                        $akhirHari = $tanggal->copy()->endOfDay();
+                        $pengunjung = (int) ($kunjunganPerTanggal->get($keyTanggal) ?? 0);
+                        $tiket = (int) ($tiketPerTanggal->get($keyTanggal) ?? 0);
+                        $transaksi = (int) ($rowPembayaran->total_transaksi ?? 0);
+                        $pendapatan = (float) ($rowPembayaran->total_pendapatan ?? 0);
 
-                        // Jumlah pengunjung
-                        $pengunjung = DB::table('verifikasi_kedatangan')
-                            ->where('status_kehadiran', 'hadir')
-                            ->whereBetween('waktu_verifikasi', [
-                                $awalHari,
-                                $akhirHari,
-                            ])
-                            ->distinct()
-                            ->count('id_detail');
-
-                        // Pembayaran berhasil
-                        $pembayaran = DB::table('transaksi_pembayaran')
-                            ->whereIn('status_pembayaran', [
-                                'berhasil',
-                                'paid',
-                                'settlement',
-                                'capture',
-                            ])
-                            ->whereBetween('waktu_bayar', [
-                                $awalHari,
-                                $akhirHari,
-                            ]);
-
-                        $transaksi = (clone $pembayaran)
-                            ->count('id_transaksi');
-
-                        $pendapatan = (float) (clone $pembayaran)
-                            ->sum('jumlah_bayar');
-
-                        $tiket = DB::table('detail_pemesanan')
-                            ->whereIn(
-                                'id_pemesanan',
-                                (clone $pembayaran)
-                                    ->select('id_pemesanan')
-                            )
-                            ->count();
-
-                        // Menambahkan total
                         $totalPengunjung += $pengunjung;
                         $totalTiket += $tiket;
                         $totalTransaksi += $transaksi;
                         $totalPendapatan += $pendapatan;
 
-                        // Isi berdasarkan jenis laporan
                         $data = match ($jenis) {
                             'gabungan' => [
                                 $tanggal->format('d/m/Y'),
@@ -609,7 +628,6 @@ class LaporanPengunjung extends Page
                     };
 
                     $writer->addRow(Row::fromValues($total));
-
                 } finally {
                     $writer->close();
                 }
