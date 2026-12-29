@@ -17,6 +17,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "aos": "^2.3.4",
         "html2canvas": "^1.4.1",
         "intl-tel-input": "^29.5.13"
     }
