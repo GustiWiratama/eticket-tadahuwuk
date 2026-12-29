@@ -35,6 +35,25 @@ class InformasiHariSuci extends Page
     // Data informasi yang akan dihapus
     public ?int $idHapus = null;
     public string $namaHapus = '';
+    // Dijalankan otomatis setiap halaman dibuka
+    public function mount(): void
+    {
+        $this->nonaktifkanInformasiLewat();
+    }
+
+    // Menonaktifkan informasi yang tanggalnya sudah lewat
+    protected function nonaktifkanInformasiLewat(): void
+    {
+        $hariIni = Carbon::today('Asia/Makassar')->toDateString();
+
+        DB::table('hari_suci_event')
+            ->where('is_visible', true)
+            ->whereDate('tanggal_event', '<', $hariIni)
+            ->update([
+                'is_visible' => false,
+            ]);
+    }
+
     // Menghitung statistik informasi hari suci
     public function getStatistikHariSuci(): array
     {
@@ -58,14 +77,55 @@ class InformasiHariSuci extends Page
         ];
     }
 
-    // Menyimpan atau memperbarui informasi hari suci
+    // Mengecek apakah tanggal masih bisa ditambah atau diedit
+    public function tanggalBisaDiedit(?string $tanggal): bool
+    {
+        if (!$tanggal) {
+            return false;
+        }
+
+        return Carbon::parse($tanggal, 'Asia/Makassar')->toDateString()
+            >= Carbon::today('Asia/Makassar')->toDateString();
+    }
+
+   // Menyimpan atau memperbarui informasi hari suci
     public function simpanInformasi(): void
     {
         $this->namaEvent = trim($this->namaEvent);
 
+        // Jika sedang mengedit, cek dulu data aslinya sebelum validasi
+        if ($this->idEdit !== null) {
+            $event = DB::table('hari_suci_event')
+                ->where('id_event', $this->idEdit)
+                ->first();
+
+            if (!$event) {
+                Notification::make()
+                    ->title('Informasi tidak ditemukan')
+                    ->danger()
+                    ->send();
+
+                return;
+            }
+
+            if (!$this->tanggalBisaDiedit($event->tanggal_event)) {
+                $this->bersihkanForm();
+
+                Notification::make()
+                    ->title('Tanggal sudah lewat')
+                    ->body('Informasi hari suci untuk tanggal yang sudah lewat tidak dapat diubah.')
+                    ->warning()
+                    ->send();
+
+                return;
+            }
+        }
+
+        $hariIni = Carbon::today('Asia/Makassar')->toDateString();
+
         $this->validate([
             'namaEvent' => ['required', 'string', 'max:100'],
-            'tanggalEvent' => ['required', 'date_format:Y-m-d'],
+            'tanggalEvent' => ['required', 'date_format:Y-m-d', 'after_or_equal:' . $hariIni],
             'waktuEvent' => ['nullable', 'date_format:H:i'],
             'deskripsiEvent' => ['nullable', 'string', 'max:2000'],
         ], [
@@ -73,6 +133,7 @@ class InformasiHariSuci extends Page
             'namaEvent.max' => 'Nama hari suci maksimal 100 karakter.',
             'tanggalEvent.required' => 'Tanggal wajib diisi.',
             'tanggalEvent.date_format' => 'Format tanggal tidak valid.',
+            'tanggalEvent.after_or_equal' => 'Tanggal tidak boleh sebelum hari ini.',
             'waktuEvent.date_format' => 'Format waktu tidak valid.',
             'deskripsiEvent.max' => 'Deskripsi maksimal 2000 karakter.',
         ]);
@@ -87,19 +148,9 @@ class InformasiHariSuci extends Page
         // Jika sedang mengedit informasi
         if ($this->idEdit !== null) {
 
-            $event = DB::table('hari_suci_event')
-                ->where('id_event', $this->idEdit);
-
-            if (!$event->exists()) {
-                Notification::make()
-                    ->title('Informasi tidak ditemukan')
-                    ->danger()
-                    ->send();
-
-                return;
-            }
-
-            $event->update($data);
+            DB::table('hari_suci_event')
+                ->where('id_event', $this->idEdit)
+                ->update($data);
 
             Notification::make()
                 ->title('Informasi berhasil diperbarui')
@@ -156,6 +207,18 @@ class InformasiHariSuci extends Page
             return;
         }
 
+        if (!$this->tanggalBisaDiedit($event->tanggal_event)) {
+            $this->nonaktifkanInformasiLewat();
+
+            Notification::make()
+                ->title('Tanggal sudah lewat')
+                ->body('Informasi hari suci yang sudah lewat otomatis dinonaktifkan.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
         $statusBaru = !(bool) $event->is_visible;
 
         DB::table('hari_suci_event')
@@ -181,6 +244,16 @@ class InformasiHariSuci extends Page
             ->first();
 
         if (!$event) {
+            return;
+        }
+        
+        if (!$this->tanggalBisaDiedit($event->tanggal_event)) {
+            Notification::make()
+                ->title('Tanggal sudah lewat')
+                ->body('Informasi hari suci untuk tanggal yang sudah lewat tidak dapat diubah.')
+                ->warning()
+                ->send();
+
             return;
         }
 

@@ -1,5 +1,12 @@
 <x-filament-panels::page>
 
+    @php
+        $kuotaHariIni = $this->getKuotaHariIni();
+        $dipesanHariIni = $this->getDipesanHariIni();
+        $sisaKuotaHariIni = max(0, $kuotaHariIni - $dipesanHariIni);
+        $jumlahHalamanKuota = $this->getJumlahHalamanKuota();
+    @endphp
+
     <p class="kuota-deskripsi">
         Kelola kapasitas dan jam operasional kunjungan wisatawan setiap hari.
     </p>
@@ -14,9 +21,7 @@
             </div>
 
             <div class="kuota-kartu-nilai">
-                {{ $this->getKuotaHariIni() === null
-                    ? '—'
-                    : number_format($this->getKuotaHariIni(), 0, ',', '.') . ' orang' }}
+                {{ number_format($kuotaHariIni, 0, ',', '.') }} orang
             </div>
 
             <div class="kuota-kartu-deskripsi">
@@ -30,11 +35,11 @@
             </div>
 
             <div class="kuota-kartu-nilai">
-                —
+                {{ number_format($sisaKuotaHariIni, 0, ',', '.') }} orang
             </div>
 
             <div class="kuota-kartu-deskripsi">
-                Menunggu integrasi data pemesanan tiket
+                {{ number_format($dipesanHariIni, 0, ',', '.') }} orang sudah dipesan hari ini
             </div>
         </div>
 
@@ -50,15 +55,6 @@
                 <h2>Daftar Kuota Harian</h2>
                 <p>Kelola kuota dan jam operasional berdasarkan tanggal kunjungan.</p>
             </div>
-
-            <button
-                type="button"
-                class="kuota-btn-tambah"
-                wire:click="bukaModalTambah"
-            >
-                <x-heroicon-o-plus />
-                Tambah Kuota
-            </button>
 
         </div>
 
@@ -115,7 +111,7 @@
 
                     @forelse ($this->getDaftarKuota() as $kuota)
 
-                        <tr wire:key="kuota-{{ $kuota->id_kuota }}">
+                        <tr wire:key="kuota-{{ $kuota->tanggal_kunjungan }}">
 
                             <td>
                                 {{ \Carbon\Carbon::parse($kuota->tanggal_kunjungan)
@@ -134,15 +130,21 @@
                                 WITA
                             </td>
 
-                            <td>—</td>
+                            <td>
+                                {{ number_format($kuota->jumlah_dipesan, 0, ',', '.') }} orang
+                            </td>
 
-                            <td>—</td>
+                            <td>
+                                {{ number_format($kuota->sisa_kuota, 0, ',', '.') }} orang
+                            </td>
 
                             <td>
                                 <button
                                     type="button"
                                     class="kuota-btn-edit"
-                                    wire:click="editKuota({{ $kuota->id_kuota }})"
+                                    wire:click="editKuota('{{ $kuota->tanggal_kunjungan }}')"
+                                    @disabled(!$this->tanggalBisaDiedit($kuota->tanggal_kunjungan))
+                                    title="{{ $this->tanggalBisaDiedit($kuota->tanggal_kunjungan) ? 'Edit kuota' : 'Tanggal sudah lewat' }}"
                                 >
                                     <x-heroicon-o-pencil-square />
                                     Edit
@@ -164,6 +166,51 @@
                 </tbody>
 
             </table>
+
+        </div>
+
+        {{-- PAGINATION --}}
+
+        <div class="kuota-pagination">
+
+            <div class="kuota-pagination-info">
+                Halaman {{ $halamanKuota }}
+                dari {{ $jumlahHalamanKuota }}
+            </div>
+
+            <div class="kuota-pagination-buttons">
+
+                <button
+                    type="button"
+                    class="kuota-btn-bulan"
+                    wire:click="pindahHalamanKuota({{ $halamanKuota - 1 }})"
+                    @disabled($halamanKuota <= 1)
+                >
+                    <x-heroicon-o-chevron-left />
+                </button>
+
+                @for ($i = 1; $i <= $jumlahHalamanKuota; $i++)
+
+                    <button
+                        type="button"
+                        class="kuota-btn-bulan {{ $halamanKuota === $i ? 'kuota-halaman-aktif' : '' }}"
+                        wire:click="pindahHalamanKuota({{ $i }})"
+                    >
+                        {{ $i }}
+                    </button>
+
+                @endfor
+
+                <button
+                    type="button"
+                    class="kuota-btn-bulan"
+                    wire:click="pindahHalamanKuota({{ $halamanKuota + 1 }})"
+                    @disabled($halamanKuota >= $jumlahHalamanKuota)
+                >
+                    <x-heroicon-o-chevron-right />
+                </button>
+
+            </div>
 
         </div>
 
@@ -313,164 +360,6 @@
                     wire:target="simpanEditKuota"
                 >
                     Simpan Perubahan
-                </button>
-
-            </div>
-
-        </form>
-
-    </x-filament::modal>
-
-    {{-- ===================================
-         MODAL TAMBAH KUOTA
-    ==================================== --}}
-
-    <x-filament::modal
-        id="modal-tambah-kuota"
-        width="md"
-        icon="heroicon-o-plus-circle"
-    >
-
-        <x-slot name="heading">
-            Tambah Kuota Harian
-        </x-slot>
-
-        <x-slot name="description">
-            Tentukan kapasitas dan jam operasional kunjungan wisatawan.
-        </x-slot>
-
-        <form
-            wire:submit="simpanKuota"
-            class="kuota-form-modal"
-        >
-
-            {{-- TANGGAL KUNJUNGAN --}}
-
-            <div class="kuota-form-field">
-
-                <label for="tanggal-tambah">
-                    Tanggal Kunjungan *
-                </label>
-
-                <input
-                    id="tanggal-tambah"
-                    type="date"
-                    wire:model="tanggalTambah"
-                    min="{{ now('Asia/Makassar')->toDateString() }}"
-                >
-
-                @error('tanggalTambah')
-                    <span class="kuota-form-error">
-                        {{ $message }}
-                    </span>
-                @enderror
-
-            </div>
-
-            {{-- JUMLAH KUOTA --}}
-
-            <div class="kuota-form-field">
-
-                <label for="jumlah-kuota-tambah">
-                    Jumlah Kuota Wisatawan *
-                </label>
-
-                <input
-                    id="jumlah-kuota-tambah"
-                    type="number"
-                    wire:model="kuotaTambah"
-                    min="0"
-                    step="1"
-                    placeholder="Masukkan jumlah kuota"
-                >
-
-                @error('kuotaTambah')
-                    <span class="kuota-form-error">
-                        {{ $message }}
-                    </span>
-                @enderror
-
-            </div>
-
-            {{-- JAM OPERASIONAL --}}
-
-            <div class="kuota-form-jam">
-
-                <div class="kuota-form-field">
-
-                    <label for="jam-buka-tambah">
-                        Jam Buka (WITA) *
-                    </label>
-
-                    <input
-                        id="jam-buka-tambah"
-                        type="time"
-                        wire:model="jamBukaTambah"
-                    >
-
-                    @error('jamBukaTambah')
-                        <span class="kuota-form-error">
-                            {{ $message }}
-                        </span>
-                    @enderror
-
-                </div>
-
-                <div class="kuota-form-field">
-
-                    <label for="jam-tutup-tambah">
-                        Jam Tutup (WITA) *
-                    </label>
-
-                    <input
-                        id="jam-tutup-tambah"
-                        type="time"
-                        wire:model="jamTutupTambah"
-                    >
-
-                    @error('jamTutupTambah')
-                        <span class="kuota-form-error">
-                            {{ $message }}
-                        </span>
-                    @enderror
-
-                </div>
-
-            </div>
-
-            {{-- CATATAN --}}
-
-            <div class="kuota-form-catatan">
-
-                <x-heroicon-o-information-circle />
-
-                <span>
-                    Setiap tanggal hanya dapat memiliki satu kuota harian.
-                    Jam operasional default adalah 08.00–17.00 WITA
-                    dan dapat disesuaikan.
-                </span>
-
-            </div>
-
-            {{-- TOMBOL AKSI --}}
-
-            <div class="kuota-form-actions">
-
-                <button
-                    type="button"
-                    class="kuota-btn-batal"
-                    wire:click="$dispatch('close-modal', { id: 'modal-tambah-kuota' })"
-                >
-                    Batal
-                </button>
-
-                <button
-                    type="submit"
-                    class="kuota-btn-simpan"
-                    wire:loading.attr="disabled"
-                    wire:target="simpanKuota"
-                >
-                    Simpan Kuota
                 </button>
 
             </div>

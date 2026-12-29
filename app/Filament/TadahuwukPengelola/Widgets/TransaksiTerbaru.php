@@ -30,7 +30,7 @@ class TransaksiTerbaru extends TableWidget
                     ->label('Lihat Laporan')
                     ->icon(Heroicon::OutlinedDocumentText)
                     ->url(fn () => Transaksi::getUrl())
-                    ->color('primary')
+                    ->color('primary'),
             ])
 
             // Mengambil data dari database
@@ -54,9 +54,13 @@ class TransaksiTerbaru extends TableWidget
                     ])
             )
 
-            // Mengurutkan berdasarkan waktu transaksi dibuat
-            ->defaultSort('waktu_transaksi', 'desc')
-            ->modifyQueryUsing(fn ($query) => $query->limit(5))
+            // Urutkan berdasarkan waktu transaksi dibuat, lalu ID transaksi sebagai tie-breaker
+            ->modifyQueryUsing(
+                fn ($query) => $query
+                    ->orderByDesc('transaksi_pembayaran.waktu_transaksi')
+                    ->orderByDesc('transaksi_pembayaran.id_transaksi')
+                    ->limit(5)
+            )
 
             // Kolom tabel transaksi
             ->columns([
@@ -81,30 +85,52 @@ class TransaksiTerbaru extends TableWidget
                     ->label('Total')
                     ->formatStateUsing(
                         fn ($state) => 'Rp ' .
-                            number_format($state, 0, ',', '.')
+                            number_format($state ?? 0, 0, ',', '.')
                     ),
 
                 TextColumn::make('metode')
                     ->label('Metode')
+                    ->formatStateUsing(
+                        fn (?string $state): string => filled($state)
+                            ? ucwords(str_replace('_', ' ', $state))
+                            : '-'
+                    )
                     ->placeholder('-'),
 
                 TextColumn::make('status_pembayaran')
                     ->label('Status')
                     ->badge()
-                    ->color(fn (?string $state): string => match (
-                        strtolower($state ?? '')
+                    ->formatStateUsing(fn (?string $state): string => match (
+                        strtolower(trim($state ?? ''))
                     ) {
-                        'berhasil', 'paid', 'settlement', 'capture'
+                        'berhasil', 'paid', 'settlement', 'capture', 'lunas'
+                            => 'Berhasil',
+
+                        'menunggu', 'pending'
+                            => 'Menunggu',
+
+                        'gagal', 'failed', 'expire', 'cancel', 'canceled', 'cancelled', 'deny'
+                            => 'Gagal',
+
+                        default => filled($state)
+                            ? ucfirst(strtolower(trim($state)))
+                            : '-',
+                    })
+                    ->color(fn (?string $state): string => match (
+                        strtolower(trim($state ?? ''))
+                    ) {
+                        'berhasil', 'paid', 'settlement', 'capture', 'lunas'
                             => 'success',
 
                         'menunggu', 'pending'
                             => 'warning',
 
-                        'gagal', 'failed', 'expire', 'cancel', 'deny'
+                        'gagal', 'failed', 'expire', 'cancel', 'canceled', 'cancelled', 'deny'
                             => 'danger',
 
                         default => 'gray',
-                    }),
+                    })
+                    ->placeholder('-'),
 
             ])
 
