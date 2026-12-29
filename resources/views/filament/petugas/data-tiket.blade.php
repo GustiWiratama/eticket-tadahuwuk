@@ -124,16 +124,17 @@
 
             {{-- TABEL DATA TIKET --}}
             <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 12px;">
+                <table style="width: 100%; min-width: 1020px; table-layout: fixed; border-collapse: collapse; text-align: left; font-size: 12px;">
                     <thead>
                         <tr style="border-bottom: 1px solid #f0ede6; color: #75857f; font-size: 11px;">
-                            <th style="padding: 12px 8px; font-weight: 500;">Kode Tiket</th>
-                            <th style="padding: 12px 8px; font-weight: 500;">Nama Pengunjung</th>
-                            <th style="padding: 12px 8px; font-weight: 500;">Tanggal &amp; Jam Mesen Tiket</th>
-                            <th style="padding: 12px 8px; font-weight: 500;">Jumlah Tiket</th>
-                            <th style="padding: 12px 8px; font-weight: 500;">Total Bayar</th>
-                            <th style="padding: 12px 8px; font-weight: 500;">Waktu Masuk</th>
-                            <th style="padding: 12px 8px; font-weight: 500;">Status Kehadiran</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 12%;">Kode Tiket</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 17%;">Nama Pengunjung</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 16%;">Tanggal &amp; Jam Mesen Tiket</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Jumlah Tiket</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Total Bayar</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Waktu Masuk</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Status Kehadiran</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Detail</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -149,16 +150,16 @@
                                 <td style="padding: 14px 8px; color: #5f6f69; white-space: nowrap;">
                                     {{ \Carbon\Carbon::parse($row['tanggal'])->translatedFormat('d M Y') }} · {{ $row['waktu_pesan'] }}
                                 </td>
-                                <td style="padding: 14px 8px; color: #13332b; white-space: nowrap;">
+                                <td style="padding: 14px 8px; color: #13332b; text-align: center; white-space: nowrap;">
                                     {{ $row['jumlah'] }} tiket
                                 </td>
-                                <td style="padding: 14px 8px; font-weight: 600; color: #13332b; white-space: nowrap;">
+                                <td style="padding: 14px 8px; font-weight: 600; color: #13332b; text-align: center; white-space: nowrap;">
                                     Rp{{ number_format($row['total'], 0, ',', '.') }}
                                 </td>
-                                <td style="padding: 14px 8px; color: #5f6f69; white-space: nowrap;">
+                                <td style="padding: 14px 8px; color: #5f6f69; text-align: center; white-space: nowrap;">
                                     {{ $row['waktu_masuk'] ?? '—' }}
                                 </td>
-                                <td style="padding: 14px 8px; white-space: nowrap;">
+                                <td style="padding: 14px 8px; text-align: center; white-space: nowrap;">
                                     @if($row['status'] === 'sudah_masuk')
                                         <span style="display: inline-flex; align-items: center; gap: 6px; background-color: #e6f4ec; color: #1f6e43; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 9999px;">
                                             <span style="width: 5px; height: 5px; border-radius: 9999px; background-color: #1f6e43;"></span>
@@ -181,10 +182,19 @@
                                         </span>
                                     @endif
                                 </td>
+                                <td style="padding: 14px 8px; text-align: center; white-space: nowrap;">
+                                    <button
+                                        type="button"
+                                        wire:click="lihatDetailTiket({{ $row['id_pemesanan'] }})"
+                                        style="display: inline-flex; align-items: center; gap: 5px; background-color: #ffffff; border: 1px solid #d9d5cb; color: #13332b; font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 8px; cursor: pointer;"
+                                    >
+                                        Detail
+                                    </button>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" style="padding: 32px 16px; text-align: center; color: #75857f;">
+                                <td colspan="8" style="padding: 32px 16px; text-align: center; color: #75857f;">
                                     Tidak ada data tiket yang sesuai dengan filter saat ini.
                                 </td>
                             </tr>
@@ -236,5 +246,6 @@
             <x-heroicon-o-information-circle style="width: 14px; height: 14px; flex-shrink: 0;" />
             <span>Tiket aktif mencakup tiket sudah scan dan belum scan. Tiket kadaluarsa tidak dapat digunakan untuk masuk.</span>
         </div>
+        @include('filament.petugas.partials.modal-detail-tiket')
     </div>
 </x-filament-panels::page>

@@ -202,9 +202,9 @@ public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = nul
             'no_wa' => ['required', 'string', 'max:20'],
             'kode_negara' => ['nullable', 'string', 'max:10', 'regex:/^\+\d{1,5}$/'],
             'email' => ['nullable', 'email', 'max:100'],
-            'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
+            'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan,Tidak Memberitahu'],
             'usia' => ['required', 'integer', 'min:0', 'max:120'],
-            'agama' => ['required', 'string', 'max:50'],
+            'agama' => ['required', 'in:Hindu,Islam,Kristen,Katolik,Buddha,Konghucu,Tidak Memberitahu'],
             'warga_negara' => ['required', 'in:WNI,WNA'],
         ];
 
@@ -221,9 +221,9 @@ public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = nul
         foreach ($this->rombongan as $idx => $anggota) {
             $no = $idx + 1;
             $rules["rombongan.{$idx}.nama"] = ['required', 'string', 'max:100'];
-            $rules["rombongan.{$idx}.jenis_kelamin"] = ['required', 'in:Laki-laki,Perempuan'];
+            $rules["rombongan.{$idx}.jenis_kelamin"] = ['required', 'in:Laki-laki,Perempuan,Tidak Memberitahu'];
             $rules["rombongan.{$idx}.usia"] = ['required', 'integer', 'min:0', 'max:120'];
-            $rules["rombongan.{$idx}.agama"] = ['required', 'string', 'max:50'];
+            $rules["rombongan.{$idx}.agama"] = ['required', 'in:Hindu,Islam,Kristen,Katolik,Buddha,Konghucu,Tidak Memberitahu'];
             $rules["rombongan.{$idx}.warga_negara"] = ['required', 'in:WNI,WNA'];
 
             $messages["rombongan.{$idx}.nama.required"] = "Nama anggota rombongan #{$no} wajib diisi.";
@@ -283,15 +283,33 @@ public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = nul
         $jumlahAnak = collect($pesertaList)->where('harga', 0)->count();
         $totalBayar = collect($pesertaList)->sum('harga');
 
-        $kodeTiket = 'TU-' . $nowWita->format('dmy') . '-' . str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
-        while (Schema::hasTable('e_ticket') && DB::table('e_ticket')->where('kode_unik', $kodeTiket)->exists()) {
-            $kodeTiket = 'TU-' . $nowWita->format('dmy') . '-' . str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
-        }
+        $kodeTiket = '';
 
-        $result = DB::transaction(function () use ($nowWita, $today, $stafId, $pesertaList, $totalTiket, $totalBayar, $kodeTiket) {
+       $result = DB::transaction(function () use ($nowWita, $today, $stafId, $pesertaList, $totalTiket, $totalBayar, &$kodeTiket) {
+            $prefix = 'TU-' . $nowWita->format('ym'); // contoh Des 2026: TU-2612
+            $nextNumber = 1;
+
+            if (Schema::hasTable('e_ticket')) {
+                $existingKodes = DB::table('e_ticket')
+                    ->where('kode_unik', 'like', $prefix . '%')
+                    ->lockForUpdate()
+                    ->pluck('kode_unik');
+
+                $maxNumber = 0;
+                foreach ($existingKodes as $existingKode) {
+                    $suffix = substr($existingKode, strlen($prefix));
+                    if (ctype_digit($suffix)) {
+                        $maxNumber = max($maxNumber, (int) $suffix);
+                    }
+                }
+                $nextNumber = $maxNumber + 1;
+            }
+
+            $kodeTiket = $prefix . str_pad((string) $nextNumber, 2, '0', STR_PAD_LEFT);
+            
             $isPhoneCol = fn (string $col): bool => (bool) preg_match('/(^|_)(wa|hp)($|_)|whatsapp|telepon|telp|phone|handphone|kontak/i', $col)
                 && ! preg_match('/^(id_|is_|status_|nama_|tgl_|tanggal_|waktu_|created_|updated_|kode_|email_)/i', $col);
-
+                
             // 1. Kuota harian
             $idKuota = null;
             if (Schema::hasTable('kuota_harian')) {
