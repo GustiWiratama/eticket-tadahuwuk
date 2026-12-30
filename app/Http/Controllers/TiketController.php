@@ -17,6 +17,7 @@ use Midtrans\Config as MidtransConfig;
 use Midtrans\Snap;
 use Midtrans\Transaction;
 
+
 class TiketController extends Controller
 {
     public function index()
@@ -129,13 +130,7 @@ class TiketController extends Controller
                     'tanggal_kunjungan' => 'Kuota kunjungan untuk tanggal ini belum dibuka oleh pengelola.',
                 ]);
             }
-
-            if ($kuota->kuota_harian < $totalTiket) {
-                throw ValidationException::withMessages([
-                    'tanggal_kunjungan' => "Sisa slot untuk tanggal ini hanya {$kuota->kuota_harian} tiket.",
-                ]);
-            }
-
+            
             // 2. Hitung nomor urut dari kode_unik terakhir pada tanggal tersebut (001, 002, dst.)
             $lastKode = ETicket::where('kode_unik', 'like', $prefixTanggal . '%')
                 ->lockForUpdate()
@@ -241,7 +236,6 @@ class TiketController extends Controller
                 ->with('error', 'Data e-ticket tidak ditemukan.');
         }
 
-        // Pastikan nama relasi 'kuota' dan 'detailPemesanan' cocok dengan model PemesananTiket
         $pemesanan = PemesananTiket::with(['detailPemesanan', 'kuota'])
             ->findOrFail($eTicket->id_pemesanan);
 
@@ -255,7 +249,6 @@ class TiketController extends Controller
         $sesiFormatted = "{$sesiOnly} · Datang pukul {$jamDatang}";
 
         $daftarPengunjung = [];
-        $tikets = [];
         $indexDewasa = 0;
         $indexAnak = 0;
 
@@ -274,40 +267,49 @@ class TiketController extends Controller
                 'nama'     => $detail->nama_pengunjung,
                 'kategori' => $kategori,
             ];
+        }
 
-            $tikets[] = [
+        // Susun teks ringkasan jumlah pengunjung
+        $rincianJumlah = ["{$indexDewasa} Dewasa"];
+        if ($indexAnak > 0) {
+            $rincianJumlah[] = "{$indexAnak} Anak-anak";
+        }
+        $totalPengunjungLabel = 'Total Pengunjung (' . implode(', ', $rincianJumlah) . ')';
+
+        // HANYA 1 E-TICKET atas nama Pemesan Utama
+        $tikets = [
+            [
                 'kode_tiket'        => $eTicket->kode_unik,
-                'jenis_label'       => 'E-TICKET ' . $kategori,
-                'nama_pengunjung'   => $detail->nama_pengunjung,
+                'jenis_label'       => 'E-TICKET KUNJUNGAN',
+                'total_pengunjung'  => $totalPengunjungLabel,
+                'nama_pengunjung'   => $pemesanan->nama_pemesan,
                 'tanggal_kunjungan' => $tanggalFormatted,
                 'sesi_kunjungan'    => $sesiFormatted,
-            ];
-        }
+            ],
+        ];
 
         $dataPemesanan = [
             'kode_tiket'        => $eTicket->kode_unik,
             'tanggal_kunjungan' => $tanggalFormatted,
             'sesi_kunjungan'    => $sesiOnly,
             'waktu_datang'      => $jamDatang,
+            'total_pengunjung'  => $totalPengunjungLabel,
             'pengunjung'        => $daftarPengunjung,
         ];
 
         return view('tiket.e-ticket', [
-            // Sesuai template e-ticket.blade.php terbaru (1 kode untuk semua pengunjung)
             'dataPemesanan'    => $dataPemesanan,
             'kodeTiket'        => $eTicket->kode_unik,
             'tanggalKunjungan' => $tanggalFormatted,
             'sesiKunjungan'    => $sesiOnly,
             'waktuDatang'      => $jamDatang,
             'daftarPengunjung' => $daftarPengunjung,
-            // Kompatibilitas sementara jika Blade masih memakai nama variabel versi lain
             'pemesanan'        => $dataPemesanan,
             'pengunjungList'   => $daftarPengunjung,
             'kodeBooking'      => $eTicket->kode_unik,
             'tikets'           => $tikets,
         ]);
     }
-
     private function hitungJamDatang(string $jamKunjungan): string
     {
         $parts = preg_split('/[-–—]/u', $jamKunjungan);
@@ -323,6 +325,74 @@ class TiketController extends Controller
             return '30 menit sebelum sesi';
         }
     }
+
+//kepadatan pada jumlah tiket 
+public function cekKepadatanSlot(Request $request)
+{
+    $tanggal = $request->query('tanggal');
+
+    $slots = [
+        '08:00:00' => '08.00 – 09.00',
+        '09:00:00' => '09.00 – 10.00',
+        '10:00:00' => '10.00 – 11.00',
+        '11:00:00' => '11.00 – 12.00',
+        '13:00:00' => '13.00 – 14.00',
+        '15:00:00' => '15.00 – 16.00',
+        '17:00:00' => '17.00 – 18.00',
+    ];
+
+    $kuota = KuotaHarian::where('tanggal_kunjungan', $tanggal)->first();
+    $kuotaAwal = (int) ($kuota->kuota_awal ?? 0);
+    $jumlahSlot = count($slots);
+
+    // Bagi rata kuota_awal ke 4 slot (pakai intdiv agar bulat, sisa masuk ke slot awal)
+    $kapasitasDasar = $kuotaAwal > 0 ? intdiv($kuotaAwal, $jumlahSlot) : 0;
+    $sisaBagi = $kuotaAwal > 0 ? $kuotaAwal % $jumlahSlot : 0;
+
+    // Hitung jumlah tiket terpesan per jam_kunjungan (hanya yang paid/pending)
+    $terpesanPerJam = [];
+    if ($kuota) {
+        $terpesanPerJam = PemesananTiket::where('id_kuota', $kuota->id_kuota)
+            ->whereIn('status_pesanan', ['paid', 'pending', 'lunas']) // sesuaikan dengan status di DB-mu
+            ->selectRaw('jam_kunjungan, SUM(jumlah_tiket) as total')
+            ->groupBy('jam_kunjungan')
+            ->pluck('total', 'jam_kunjungan')
+            ->toArray();
+    }
+
+    $hasil = [];
+    $index = 0;
+
+    foreach ($slots as $jamDb => $label) {
+        $kapasitasSlot = $kapasitasDasar + ($index < $sisaBagi ? 1 : 0);
+        $terpesan = (int) ($terpesanPerJam[$jamDb] ?? 0);
+        $persen = $kapasitasSlot > 0 ? ($terpesan / $kapasitasSlot) * 100 : 0;
+
+        if ($kapasitasSlot === 0 || $persen < 60) {
+            $status = 'Sepi';
+        } elseif ($persen < 100) {
+            $status = 'Ramai';
+        } else {
+            $status = 'Padat';
+        }
+
+        $hasil[] = [
+            'jam_db'    => $jamDb,
+            'label'     => $label,
+            'terpesan'  => $terpesan,
+            'kapasitas' => $kapasitasSlot,
+            'status'    => $status,
+        ];
+
+        $index++;
+    }
+
+    return response()->json([
+        'tanggal'    => $tanggal,
+        'kuota_awal' => $kuotaAwal,
+        'slots'      => $hasil,
+    ]);
+}
 
     //MIDTRANS 
 private function bootMidtrans(): void

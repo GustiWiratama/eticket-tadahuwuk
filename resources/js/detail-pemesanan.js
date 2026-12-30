@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (btnBayarLabel) btnBayarLabel.textContent = 'Bayar Sekarang / Pilih Metode';
                 showPaymentAlert(
                     'info',
-                    'Jendela pembayaran ditutup sebelum selesai. Klik tombol bayar untuk melanjutkan atau memilih metode pembayaran lain.'
+                    'Jendela pembayaran ditutup sebelum selesai. Klik tombol bayar untuk melanjutkan'
                 );
             },
         });

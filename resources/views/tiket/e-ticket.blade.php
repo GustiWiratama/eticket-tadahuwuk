@@ -95,7 +95,7 @@
           <div class="eticket-item relative w-[1200px] h-[307px]">
             <div data-name="Bundel e-ticket" class="absolute left-[0px] top-[0px] w-[1200px] h-[307px] bg-[#ffffff] border-[2px] border-[#243c30] rounded-[10px] overflow-hidden">
               <!-- FOTO SISI KANAN E-TICKET -->
-              <img data-name="image 1" crossorigin="anonymous" class="absolute left-[575px] top-[-31px] w-[681px] h-[365px] object-cover" src="{{ asset('images/etiketgambar.jpg') }}" alt="Pengelukatan Tadah Uwuk"/>
+              <img data-name="image 1" crossorigin="anonymous" class="absolute left-[575px] top-[-31px] w-[681px] h-[365px] object-cover" src="{{ asset('images/eticket.jpg') }}" alt="Pengelukatan Tadah Uwuk"/>
 
               <!-- PANEL HIJAU GELAP SISI KIRI -->
               <div data-name="Rectangle 6" class="absolute left-[-2px] top-[-2px] w-[577px] h-[307px] bg-[#173b31]" style="box-shadow:0px 16px 35px 0px rgba(0,0,0,0.1),0px 64px 64px 0px rgba(0,0,0,0.09),0px 143px 86px 0px rgba(0,0,0,0.05),0px 254px 102px 0px rgba(0,0,0,0.01),0px 397px 111px 0px rgba(0,0,0,0)"></div>
@@ -109,10 +109,17 @@
                   </div>
                 </div>
 
-                <!-- LABEL DOKUMEN -->
-                <span data-name="Jenis dokumen" class="absolute left-[295px] top-[31px] w-[255px] font-['Inter'] font-[400] text-[13px] text-[#d3ddd3] tracking-[1.7px] leading-normal pb-[2px] uppercase text-right">
-                  {{ $tiket['jenis_label'] }}
-                </span>
+                <!-- LABEL DOKUMEN & TOTAL PENGUNJUNG -->
+                <div data-name="Jenis dokumen" class="absolute right-[608px] top-[26px] w-[340px] flex flex-col items-end gap-[5px]">
+                  <span class="font-['Inter'] font-[400] text-[13px] text-[#d3ddd3] tracking-[1.7px] leading-normal uppercase text-right">
+                    {{ $tiket['jenis_label'] }}
+                  </span>
+                  @if (!empty($tiket['total_pengunjung']))
+                    <span class="font-['Inter'] font-[400] text-[12px] text-[#f5f0e5]/90 leading-tight text-right whitespace-nowrap">
+                      {{ $tiket['total_pengunjung'] }}
+                    </span>
+                  @endif
+                </div>
 
                 <!-- KODE UNIK TIKET -->
                 <p data-name="Kode unik tiket" class="absolute left-[14px] top-[88px] w-[535px] font-['IBM_Plex_Mono'] font-[700] text-[34px] text-[#f5f0e5] leading-[1.1] text-left">
