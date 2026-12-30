@@ -1,5 +1,5 @@
 <div id="detail-pemesanan-container"
-     data-harga-dewasa="{{ $hargaDewasa ?? 35000 }}"
+     data-harga-dewasa="{{ $hargaDewasa ?? 15000 }}"
      class="w-full min-h-screen bg-[#f7f5f0] pb-16">
 
     <div class="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0 pt-10 md:pt-14">

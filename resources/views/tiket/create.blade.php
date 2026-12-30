@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $hargaDewasa = $hargaDewasa ?? 35000;
+    $hargaDewasa = $hargaDewasa ?? 15000;
     $slots = $slots ?? [
         '08.00 – 09.00',
         '09.00 – 10.00',
@@ -14,6 +14,8 @@
         '15.00 – 16.00',
         '17.00 – 18.00',
     ];
+    $hargaDewasa = $hargaDewasa ?? 15000;
+    $slots = $slots ?? ['08.00 – 09.00', '09.00 – 10.00', '10.00 – 11.00', '11.00 – 12.00'];
     $initialSlot = old('jam_kunjungan', '');
     $initialDate = old('tanggal_kunjungan', '');
 @endphp
@@ -37,7 +39,7 @@
     <form id="booking-form"
           method="POST"
           action="{{ route('tiket.store') }}"
-          data-harga-dewasa="{{ $hargaDewasa ?? 35000 }}"
+          data-harga-dewasa="{{ $hargaDewasa ?? 15000 }}"
           autocomplete="off"
           novalidate>
         @csrf

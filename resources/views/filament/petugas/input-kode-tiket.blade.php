@@ -48,18 +48,24 @@
                     <label style="display: block; font-size: 11px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
                         Kode Tiket
                     </label>
-                    <div style="position: relative; display: flex; align-items: center;">
-                        <x-heroicon-o-ticket style="position: absolute; left: 14px; width: 18px; height: 18px; color: #5f6f69; pointer-events: none;" />
+                    <div style="display: flex; align-items: stretch; border: 1.5px solid #13332b; border-radius: 10px; overflow: hidden; background-color: #ffffff;">
+                        <span style="display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 14px; background-color: #f6f4ef; border-right: 1px solid #e5e1d8; color: #13332b; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; user-select: none; white-space: nowrap;">
+                            <x-heroicon-o-ticket style="width: 18px; height: 18px; color: #5f6f69; flex-shrink: 0;" />
+                            <span>TU-</span>
+                        </span>
                         <input
                             type="text"
+                            inputmode="numeric"
+                            maxlength="10"
                             wire:model="kodeTiket"
-                            placeholder="TU-301026-0123"
+                            placeholder="261201"
                             autofocus
-                            style="width: 100%; padding: 12px 14px 12px 42px; border: 1.5px solid #13332b; border-radius: 10px; font-size: 14px; font-weight: 600; color: #13332b; text-transform: uppercase; outline: none;"
+                            oninput="this.value = this.value.toUpperCase().replace(/^TU-?/, '').replace(/[^0-9]/g, '')"
+                            style="flex: 1; min-width: 0; border: none; outline: none; box-shadow: none; padding: 12px 14px; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: #13332b; background-color: transparent;"
                         >
                     </div>
                     <div style="font-size: 11px; color: #75857f; margin-top: 6px;">
-                        Contoh format: TU-301026-0123 · Tidak peka huruf besar/kecil
+                        Cukup ketik angka setelah TU- (contoh: 261201) · Otomatis jadi TU-261201
                     </div>
 
                     @if($errorMessage)
@@ -192,10 +198,10 @@
                                 <td style="padding: 14px 8px; font-weight: 600; color: #13332b; white-space: nowrap;">
                                     Rp{{ number_format($row['total'], 0, ',', '.') }}
                                 </td>
-                                <td style="padding: 14px 8px; color: #5f6f69; white-space: nowrap;">
+                                <td style="padding: 14px 8px; color: #5f6f69; text-align: center; white-space: nowrap;">
                                     {{ $row['waktu_masuk'] ?? '—' }}
                                 </td>
-                                <td style="padding: 14px 8px; white-space: nowrap;">
+                                <td style="padding: 14px 8px; text-align: center; white-space: nowrap;">
                                     @if($row['status'] === 'sudah_masuk')
                                         <span style="display: inline-flex; align-items: center; gap: 6px; background-color: #e6f4ec; color: #1f6e43; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 9999px;">
                                             <span style="width: 5px; height: 5px; border-radius: 9999px; background-color: #1f6e43;"></span>
@@ -218,10 +224,19 @@
                                         </span>
                                     @endif
                                 </td>
+                                <td style="padding: 14px 8px; text-align: center; white-space: nowrap;">
+                                    <button
+                                        type="button"
+                                        wire:click="lihatDetailTiket({{ $row['id_pemesanan'] }})"
+                                        style="display: inline-flex; align-items: center; gap: 5px; background-color: #ffffff; border: 1px solid #d9d5cb; color: #13332b; font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 8px; cursor: pointer;"
+                                    >
+                                        Detail
+                                    </button>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" style="padding: 28px; text-align: center; color: #8c9893;">
+                                <td colspan="8" style="padding: 28px; text-align: center; color: #8c9893;">
                                     Belum ada data tiket pada kategori ini hari ini.
                                 </td>
                             </tr>
@@ -453,6 +468,7 @@
                     </div>
                 </div>
             </div>
-        @endif
+       @endif
+        @include('filament.petugas.partials.modal-detail-tiket')
     </div>
 </x-filament-panels::page>

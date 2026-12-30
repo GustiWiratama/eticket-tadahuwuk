@@ -2,13 +2,14 @@
 
 namespace App\Filament\TadahuwukPengelola\Widgets;
 
+use Carbon\Carbon;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class TrenPengunjung extends ChartWidget
 {
     protected static bool $isLazy = false;
+
     protected ?string $heading = 'Tren Pengunjung';
 
     protected ?string $description =
@@ -22,10 +23,27 @@ class TrenPengunjung extends ChartWidget
 
     public string $tanggalAcuan = '';
 
+    protected function queryKunjunganHadir(Carbon $mulai, Carbon $akhir)
+    {
+        return DB::table('verifikasi_kedatangan')
+            ->whereRaw('LOWER(TRIM(status_kehadiran)) = ?', ['hadir'])
+            ->whereBetween('waktu_verifikasi', [
+                $mulai->toDateTimeString(),
+                $akhir->toDateTimeString(),
+            ]);
+    }
+
     protected function getData(): array
     {
         $labels = [];
         $data = [];
+
+        $periode = in_array($this->periode, [
+            'harian',
+            'mingguan',
+            'bulanan',
+            'tahunan',
+        ], true) ? $this->periode : 'harian';
 
         $tanggal = Carbon::parse(
             $this->tanggalAcuan ?: Carbon::today('Asia/Makassar')->toDateString(),
@@ -33,67 +51,70 @@ class TrenPengunjung extends ChartWidget
         );
 
         // PERIODE HARIAN
-        if ($this->periode === 'harian') {
+        if ($periode === 'harian') {
+            $mulai = $tanggal->copy()->startOfDay();
+            $akhir = $tanggal->copy()->endOfDay();
+
+            $kunjungan = $this->queryKunjunganHadir($mulai, $akhir)
+                ->selectRaw('HOUR(waktu_verifikasi) as bucket, COUNT(DISTINCT id_detail) as total')
+                ->groupByRaw('HOUR(waktu_verifikasi)')
+                ->pluck('total', 'bucket');
 
             for ($i = 0; $i < 24; $i++) {
-
-                $mulai = $tanggal->copy()->setTime($i, 0, 0);
-                $akhir = $mulai->copy()->endOfHour();
-
-                $labels[] = $mulai->format('H:i');
-
-                $data[] = $this->hitungKunjungan($mulai, $akhir);
+                $waktu = $mulai->copy()->setTime($i, 0, 0);
+                $labels[] = $waktu->format('H:i');
+                $data[] = (int) ($kunjungan->get($i) ?? 0);
             }
         }
 
         // PERIODE MINGGUAN
-        elseif ($this->periode === 'mingguan') {
+        elseif ($periode === 'mingguan') {
+            $mulai = $tanggal->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
+            $akhir = $mulai->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
 
-            $awalMinggu = $tanggal->copy()
-                ->startOfWeek(Carbon::MONDAY);
+            $kunjungan = $this->queryKunjunganHadir($mulai, $akhir)
+                ->selectRaw('DATE(waktu_verifikasi) as bucket, COUNT(DISTINCT id_detail) as total')
+                ->groupByRaw('DATE(waktu_verifikasi)')
+                ->pluck('total', 'bucket');
 
             for ($i = 0; $i < 7; $i++) {
-
-                $mulai = $awalMinggu->copy()->addDays($i);
-                $akhir = $mulai->copy()->endOfDay();
-
-                $labels[] = $mulai->locale('id')
-                    ->translatedFormat('D, d M');
-
-                $data[] = $this->hitungKunjungan($mulai, $akhir);
+                $hari = $mulai->copy()->addDays($i);
+                $labels[] = $hari->locale('id')->translatedFormat('D, d M');
+                $data[] = (int) ($kunjungan->get($hari->toDateString()) ?? 0);
             }
         }
 
         // PERIODE BULANAN
-        elseif ($this->periode === 'bulanan') {
+        elseif ($periode === 'bulanan') {
+            $mulai = $tanggal->copy()->startOfMonth()->startOfDay();
+            $akhir = $mulai->copy()->endOfMonth()->endOfDay();
 
-            $awalBulan = $tanggal->copy()->startOfMonth();
+            $kunjungan = $this->queryKunjunganHadir($mulai, $akhir)
+                ->selectRaw('DATE(waktu_verifikasi) as bucket, COUNT(DISTINCT id_detail) as total')
+                ->groupByRaw('DATE(waktu_verifikasi)')
+                ->pluck('total', 'bucket');
 
-            for ($i = 0; $i < $tanggal->daysInMonth; $i++) {
-
-                $mulai = $awalBulan->copy()->addDays($i);
-                $akhir = $mulai->copy()->endOfDay();
-
-                $labels[] = $mulai->format('d');
-
-                $data[] = $this->hitungKunjungan($mulai, $akhir);
+            for ($i = 0; $i < $mulai->daysInMonth; $i++) {
+                $hari = $mulai->copy()->addDays($i);
+                $labels[] = $hari->format('d');
+                $data[] = (int) ($kunjungan->get($hari->toDateString()) ?? 0);
             }
         }
 
         // PERIODE TAHUNAN
-        elseif ($this->periode === 'tahunan') {
+        elseif ($periode === 'tahunan') {
+            $mulai = $tanggal->copy()->startOfYear()->startOfDay();
+            $akhir = $mulai->copy()->endOfYear()->endOfDay();
 
-            $awalTahun = $tanggal->copy()->startOfYear();
+            $kunjungan = $this->queryKunjunganHadir($mulai, $akhir)
+                ->selectRaw('MONTH(waktu_verifikasi) as bucket, COUNT(DISTINCT id_detail) as total')
+                ->groupByRaw('MONTH(waktu_verifikasi)')
+                ->pluck('total', 'bucket');
 
             for ($i = 0; $i < 12; $i++) {
-
-                $mulai = $awalTahun->copy()->addMonths($i);
-                $akhir = $mulai->copy()->endOfMonth();
-
-                $labels[] = $mulai->locale('id')
-                    ->translatedFormat('M');
-
-                $data[] = $this->hitungKunjungan($mulai, $akhir);
+                $bulan = $mulai->copy()->addMonthsNoOverflow($i);
+                $labels[] = $bulan->locale('id')->translatedFormat('M');
+                $data[] = (int) ($kunjungan->get($i + 1) ?? 0);
             }
         }
 
@@ -118,21 +139,6 @@ class TrenPengunjung extends ChartWidget
 
             'labels' => $labels,
         ];
-    }
-
-    // Menghitung wisatawan yang hadir
-    protected function hitungKunjungan(
-        Carbon $mulai,
-        Carbon $akhir
-    ): int {
-        return DB::table('verifikasi_kedatangan')
-            ->where('status_kehadiran', 'hadir')
-            ->whereBetween('waktu_verifikasi', [
-                $mulai,
-                $akhir,
-            ])
-            ->distinct()
-            ->count('id_detail');
     }
 
     protected function getType(): string

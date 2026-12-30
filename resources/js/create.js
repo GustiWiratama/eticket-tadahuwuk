@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
         appEl?.dataset.hargaDewasa ||
         bookingForm?.dataset.hargaDewasa ||
         document.getElementById('harga_dewasa')?.value ||
-        35000
+        15000
     );
 
     // Peta kuota harian dari database: { "2026-12-20": 19, "2026-12-21": 3 }

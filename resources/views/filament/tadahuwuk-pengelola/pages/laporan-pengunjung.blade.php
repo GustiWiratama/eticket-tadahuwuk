@@ -392,7 +392,7 @@
 
             </div>
 
-            {{-- PERIODE LAPORAN --}}
+           {{-- PERIODE LAPORAN --}}
             <div class="laporan-form-tanggal">
 
                 <div class="laporan-form-group">
@@ -401,7 +401,7 @@
 
                     <input
                         type="date"
-                        wire:model="tanggalMulaiEkspor"
+                        wire:model.live="tanggalMulaiEkspor"
                         max="{{ now('Asia/Makassar')->toDateString() }}"
                     >
 
@@ -420,6 +420,9 @@
                     <input
                         type="date"
                         wire:model="tanggalAkhirEkspor"
+                        @if ($tanggalMulaiEkspor !== '')
+                            min="{{ $tanggalMulaiEkspor }}"
+                        @endif
                         max="{{ now('Asia/Makassar')->toDateString() }}"
                     >
 

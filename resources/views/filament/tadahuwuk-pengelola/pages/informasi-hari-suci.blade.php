@@ -129,6 +129,7 @@
                     <input
                         type="date"
                         wire:model="tanggalEvent"
+                        min="{{ now('Asia/Makassar')->toDateString() }}"
                     >
 
                     @error('tanggalEvent')
@@ -290,14 +291,20 @@
                                         wire:click="toggleInformasi({{ $event->id_event }})"
                                         wire:loading.attr="disabled"
                                         wire:target="toggleInformasi"
+                                        @disabled(!$this->tanggalBisaDiedit($event->tanggal_event))
+                                        title="{{ $this->tanggalBisaDiedit($event->tanggal_event) ? 'Ubah status tampilan' : 'Tanggal sudah lewat' }}"
                                     >
                                         <span></span>
                                     </button>
 
                                     <span class="hari-suci-toggle-label">
-                                        {{ $event->is_visible
-                                            ? 'Ditampilkan'
-                                            : 'Disembunyikan' }}
+                                        @if (!$this->tanggalBisaDiedit($event->tanggal_event))
+                                            Sudah lewat
+                                        @else
+                                            {{ $event->is_visible
+                                                ? 'Ditampilkan'
+                                                : 'Disembunyikan' }}
+                                        @endif
                                     </span>
 
                                 </div>
@@ -312,6 +319,8 @@
                                         type="button"
                                         class="hari-suci-btn-edit"
                                         wire:click="editInformasi({{ $event->id_event }})"
+                                        @disabled(!$this->tanggalBisaDiedit($event->tanggal_event))
+                                        title="{{ $this->tanggalBisaDiedit($event->tanggal_event) ? 'Edit informasi' : 'Tanggal sudah lewat' }}"
                                     >
                                         Edit
                                     </button>

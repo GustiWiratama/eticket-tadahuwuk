@@ -40,6 +40,11 @@ class DashboardAdmin extends BaseDashboard
 
     public array $selectedDetails = [];
 
+    // State Modal Detail Pengunjung / Rombongan
+    public bool $showDetailModal = false;
+
+    public array $detailModalData = [];
+
     public function getExtraBodyAttributes(): array
     {
         return ['class' => 'tu-custom-dashboard-page'];
@@ -53,12 +58,16 @@ class DashboardAdmin extends BaseDashboard
     public function cariTiket(): void
     {
         $this->errorMessage = null;
-        $kode = strtoupper(trim($this->kodeTiket));
+        $raw = strtoupper(trim($this->kodeTiket));
+        $suffix = preg_replace('/^TU-?/', '', $raw);
+        $suffix = preg_replace('/[^0-9]/', '', $suffix);
 
-        if (blank($kode)) {
-            $this->errorMessage = 'Masukkan kode e-tiket pengunjung terlebih dahulu.';
+        if ($suffix === '') {
+            $this->errorMessage = 'Masukkan angka kode tiket setelah TU-.';
             return;
         }
+
+        $kode = 'TU-' . $suffix;
 
         $eTicket = DB::table('e_ticket')
             ->whereRaw('UPPER(kode_unik) = ?', [$kode])
@@ -139,7 +148,7 @@ class DashboardAdmin extends BaseDashboard
             }
 
             $usia = (int) ($d['umur'] ?? $d['usia'] ?? 0);
-            $hargaNominal = (int) ($d['harga_dikenakan'] ?? $d['harga_satuan'] ?? $d['subtotal'] ?? $hargaRow['harga'] ?? ($usia < 5 ? 0 : 35000));
+            $hargaNominal = (int) ($d['harga_dikenakan'] ?? $d['harga_satuan'] ?? $d['subtotal'] ?? $hargaRow['harga'] ?? ($usia < 5 ? 0 : 15000));
             $kategori = $hargaRow['nama_kategori'] ?? $hargaRow['kategori'] ?? ($hargaNominal === 0 ? 'Anak' : 'Reguler');
 
             $waktuVerifRaw = $verifRow
@@ -348,8 +357,8 @@ class DashboardAdmin extends BaseDashboard
         $now = now()->timezone('Asia/Makassar')->locale('id');
         $today = $now->toDateString();
 
-        // Tarif dewasa dari tabel harga_tiket (fallback 35.000)
-        $hargaDewasa = 35000;
+        // Tarif dewasa dari tabel harga_tiket (fallback 15.000)
+        $hargaDewasa = 15000;
         if (Schema::hasTable('harga_tiket')) {
             $hargaRow = DB::table('harga_tiket')->where('harga', '>', 0)->orderBy('umur_min')->first();
             if ($hargaRow) {
@@ -357,13 +366,13 @@ class DashboardAdmin extends BaseDashboard
             }
         }
 
-        // Kapasitas kuota hari ini dari tabel kuota_harian (fallback 500)
-        $kuotaMaks = 500;
+        // Kapasitas kuota hari ini dari tabel kuota_harian (fallback 100)
+        $kuotaMaks = 100;
         if (Schema::hasTable('kuota_harian') && Schema::hasColumn('kuota_harian', 'tanggal_kunjungan')) {
             $kuotaRow = DB::table('kuota_harian')->where('tanggal_kunjungan', $today)->first();
             if ($kuotaRow) {
                 $kArr = (array) $kuotaRow;
-                $kuotaMaks = (int) ($kArr['kuota_harian'] ?? $kArr['kuota_maksimal'] ?? $kArr['kapasitas'] ?? $kArr['total_kuota'] ?? $kArr['kuota'] ?? 500);
+                $kuotaMaks = (int) ($kArr['kuota_harian'] ?? $kArr['kuota_maksimal'] ?? $kArr['kapasitas'] ?? $kArr['total_kuota'] ?? $kArr['kuota'] ?? 100);
             }
         }
 
@@ -503,6 +512,7 @@ class DashboardAdmin extends BaseDashboard
             }
 
             return [
+                'id_pemesanan' => $idPemesanan,
                 'kode' => $arr['kode_unik'] ?? '-',
                 'nama' => $namaPengunjung,
                 'email' => $kontak,
@@ -527,12 +537,15 @@ class DashboardAdmin extends BaseDashboard
 
         // Hitung Kepadatan Pengunjung di Area
         $persenKepadatan = $kuotaMaks > 0 ? min(100, round(($sudahScan / $kuotaMaks) * 100, 1)) : 0;
-        if ($persenKepadatan < 30) {
+        if ($persenKepadatan < 25) {
             $labelKepadatan = 'Sepi';
             $warnaKepadatan = '#1f6e43';
-        } elseif ($persenKepadatan <= 70) {
+        } elseif ($persenKepadatan <= 50) {
             $labelKepadatan = 'Sedang';
             $warnaKepadatan = '#b59449';
+        } elseif ($persenKepadatan <= 75) {
+            $labelKepadatan = 'Ramai';
+            $warnaKepadatan = '#d97706';
         } else {
             $labelKepadatan = 'Ramai';
             $warnaKepadatan = '#b91c1c';
@@ -625,5 +638,145 @@ class DashboardAdmin extends BaseDashboard
         }
 
         return null;
+    }
+
+    public function lihatDetailTiket(int $idPemesanan): void
+    {
+        if (! Schema::hasTable('pemesanan_tiket')) {
+            return;
+        }
+
+        $query = DB::table('pemesanan_tiket');
+        $selects = ['pemesanan_tiket.*'];
+
+        if (Schema::hasTable('e_ticket')) {
+            $query->leftJoin('e_ticket', 'pemesanan_tiket.id_pemesanan', '=', 'e_ticket.id_pemesanan');
+            $selects[] = 'e_ticket.kode_unik';
+            $selects[] = 'e_ticket.status_ticket';
+        }
+
+        if (Schema::hasTable('kuota_harian')) {
+            $query->leftJoin('kuota_harian', 'pemesanan_tiket.id_kuota', '=', 'kuota_harian.id_kuota');
+            $selects[] = 'kuota_harian.tanggal_kunjungan';
+        }
+
+        if (Schema::hasTable('pengunjung')) {
+            $query->leftJoin('pengunjung', 'pemesanan_tiket.id_pengunjung', '=', 'pengunjung.id_pengunjung');
+            $selects[] = 'pengunjung.nama_lengkap as nama_akun';
+            $selects[] = 'pengunjung.email as email_akun';
+            $selects[] = 'pengunjung.no_wa as wa_akun';
+        }
+
+        $row = $query->select($selects)
+            ->where('pemesanan_tiket.id_pemesanan', $idPemesanan)
+            ->first();
+
+        if (! $row) {
+            Notification::make()
+                ->title('Data tiket tidak ditemukan.')
+                ->warning()
+                ->send();
+            return;
+        }
+
+        $arr = (array) $row;
+        $today = now('Asia/Makassar')->toDateString();
+
+        $details = Schema::hasTable('detail_pemesanan')
+            ? DB::table('detail_pemesanan')
+                ->where('id_pemesanan', $idPemesanan)
+                ->orderBy('id_detail')
+                ->get()
+            : collect();
+
+        $detailIds = $details->pluck('id_detail')->all();
+        $verifMap = (! empty($detailIds) && Schema::hasTable('verifikasi_kedatangan'))
+            ? DB::table('verifikasi_kedatangan')
+                ->whereIn('id_detail', $detailIds)
+                ->get()
+                ->keyBy('id_detail')
+            : collect();
+
+        $tanggalKunjungan = $arr['tanggal_kunjungan'] ?? $today;
+        $waktuPesanRaw = $tanggalKunjungan . ' ' . ($arr['jam_kunjungan'] ?? '08:00:00');
+        $carbonPesan = Carbon::parse($waktuPesanRaw, 'Asia/Makassar')->locale('id');
+
+        $firstDetail = $details->first() ? (array) $details->first() : [];
+        $namaPemesan = (! empty($arr['nama_pemesan']) && $arr['nama_pemesan'] !== '-')
+            ? $arr['nama_pemesan']
+            : ($arr['nama_akun'] ?? $firstDetail['nama_pengunjung'] ?? 'Pengunjung');
+
+        $noWa = (! empty($arr['no_wa']) && $arr['no_wa'] !== '-')
+            ? $arr['no_wa']
+            : ($arr['wa_akun'] ?? '-');
+
+        $emailRaw = $arr['email_akun'] ?? null;
+        $email = ($emailRaw && ! str_ends_with($emailRaw, '@loket.tadahuwuk.id')) ? $emailRaw : '-';
+
+        $anggota = [];
+        $jumlahMasuk = 0;
+
+        foreach ($details as $idx => $d) {
+            $dArr = (array) $d;
+            $verif = $verifMap->get($dArr['id_detail']);
+            $sudahMasuk = $verif !== null;
+            $waktuMasukAnggota = null;
+
+            if ($sudahMasuk) {
+                $jumlahMasuk++;
+                $vArr = (array) $verif;
+                if (! empty($vArr['waktu_verifikasi'])) {
+                    $waktuMasukAnggota = Carbon::parse($vArr['waktu_verifikasi'], 'Asia/Makassar')->format('H.i') . ' WITA';
+                }
+            }
+
+            $anggota[] = [
+                'no' => $idx + 1,
+                'nama' => $dArr['nama_pengunjung'] ?? '-',
+                'jenis_kelamin' => $dArr['jenis_kelamin'] ?? '-',
+                'umur' => (isset($dArr['umur']) && $dArr['umur'] !== '') ? $dArr['umur'] . ' tahun' : '-',
+                'agama' => $dArr['agama'] ?? '-',
+                'warga_negara' => $dArr['warga_negara'] ?? '-',
+                'harga' => (int) ($dArr['harga_dikenakan'] ?? 0),
+                'sudah_masuk' => $sudahMasuk,
+                'waktu_masuk' => $waktuMasukAnggota,
+            ];
+        }
+
+        $totalTiket = max(1, count($anggota));
+        $statusDb = strtolower((string) ($arr['status_ticket'] ?? $arr['status_pesanan'] ?? 'aktif'));
+
+        if ($jumlahMasuk >= $totalTiket) {
+            $status = 'sudah_masuk';
+        } elseif ($jumlahMasuk > 0) {
+            $status = 'sebagian';
+        } elseif (in_array($statusDb, ['kadaluarsa', 'expired', 'batal', 'nonaktif'], true) || $tanggalKunjungan < $today) {
+            $status = 'kadaluarsa';
+        } else {
+            $status = 'belum_masuk';
+        }
+
+        $this->detailModalData = [
+            'kode' => $arr['kode_unik'] ?? '-',
+            'nama_pemesan' => $namaPemesan,
+            'no_wa' => $noWa,
+            'email' => $email,
+            'jenis_pemesanan' => ! empty($arr['jenis_pemesanan']) ? ucfirst((string) $arr['jenis_pemesanan']) : '-',
+            'tanggal_kunjungan' => Carbon::parse($tanggalKunjungan, 'Asia/Makassar')->locale('id')->translatedFormat('d F Y'),
+            'waktu_pesan' => $carbonPesan->translatedFormat('d M Y') . ' · ' . $carbonPesan->format('H.i') . ' WITA',
+            'total_biaya' => (int) ($arr['total_biaya'] ?? 0),
+            'jumlah_tiket' => $totalTiket,
+            'jumlah_masuk' => $jumlahMasuk,
+            'status' => $status,
+            'anggota' => $anggota,
+        ];
+
+        $this->showDetailModal = true;
+    }
+
+    public function tutupDetailModal(): void
+    {
+        $this->showDetailModal = false;
+        $this->detailModalData = [];
     }
 }

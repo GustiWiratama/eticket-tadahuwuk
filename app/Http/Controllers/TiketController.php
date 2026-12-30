@@ -28,7 +28,7 @@ class TiketController extends Controller
     public function create()
     {
         $kategoriDewasa = HargaTiket::where('umur_min', '>=', 5)->orderBy('umur_min')->first();
-        $hargaDewasa = $kategoriDewasa ? (int) $kategoriDewasa->harga : 35000;
+        $hargaDewasa = $kategoriDewasa ? (int) $kategoriDewasa->harga : 15000;
 
         // Ambil peta kuota harian mulai hari ini
         $kuotaMap = KuotaHarian::where('tanggal_kunjungan', '>=', now()->toDateString())
@@ -61,13 +61,17 @@ class TiketController extends Controller
             'anak.*.warga_negara'    => ['nullable', 'string', 'max:50'],
         ]);
 
-                $kodeNegara = $request->input('dewasa.0.kode_negara', '+62');
-        $rawWa = preg_replace('/[^0-9]/', '', $request->input('dewasa.0.whatsapp', ''));
+        $this->errorMessage = null;
+        $raw = strtoupper(trim($this->kodeTiket));
+        $suffix = preg_replace('/^TU-?/', '', $raw);
+        $suffix = preg_replace('/[^0-9]/', '', $suffix);
 
-        // Hapus angka 0 di depan jika user mengetik 0812... (karena sudah ada +62)
-        $rawWa = ltrim($rawWa, '0');
+        if ($suffix === '') {
+            $this->errorMessage = 'Masukkan angka kode tiket setelah TU-.';
+            return;
+        }
 
-        $nomorWaLengkap = $kodeNegara . $rawWa;
+        $kode = 'TU-' . $suffix;
 
         $kategoriDewasa = HargaTiket::where('umur_min', '>=', 5)->orderBy('umur_min')->first();
         $kategoriAnak   = HargaTiket::where('umur_min', '<', 5)->orderBy('umur_min')->first();
@@ -133,15 +137,28 @@ class TiketController extends Controller
             
             // 2. Hitung nomor urut dari kode_unik terakhir pada tanggal tersebut (001, 002, dst.)
             $lastKode = ETicket::where('kode_unik', 'like', $prefixTanggal . '%')
+
+            if ($kuota->kuota_harian < $totalTiket) {
+                throw ValidationException::withMessages([
+                    'tanggal_kunjungan' => "Sisa slot untuk tanggal ini hanya {$kuota->kuota_harian} tiket.",
+                ]);
+            }
+
+            // 2. Hitung nomor urut bulanan format TU-YYMMXX (reset tiap bulan)
+            $prefixBulan = 'TU-' . now('Asia/Makassar')->format('ym'); // contoh Des 2026: TU-2612
+            $existingKodes = ETicket::where('kode_unik', 'like', $prefixBulan . '%')
                 ->lockForUpdate()
-                ->orderByDesc('kode_unik')
-                ->value('kode_unik');
+                ->pluck('kode_unik');
 
-            $urutBerikutnya = $lastKode
-                ? ((int) substr($lastKode, strlen($prefixTanggal))) + 1
-                : 1;
+            $maxNumber = 0;
+            foreach ($existingKodes as $existingKode) {
+                $suffix = substr($existingKode, strlen($prefixBulan));
+                if (ctype_digit($suffix)) {
+                    $maxNumber = max($maxNumber, (int) $suffix);
+                }
+            }
 
-            $kodeBooking = $prefixTanggal . str_pad((string) $urutBerikutnya, 3, '0', STR_PAD_LEFT);
+            $kodeBooking = $prefixBulan . str_pad((string) ($maxNumber + 1), 2, '0', STR_PAD_LEFT);
             $batasBayar  = now()->addMinutes(30); // <-- FIX 1
 
             // 3. Simpan ke tabel pemesanan_tiket

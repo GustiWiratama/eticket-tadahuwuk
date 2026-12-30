@@ -63,6 +63,15 @@
                     border-bottom: 1px solid #ebe7df;
                 }
             }
+            @media (min-width: 1024px) {
+                .ringkasan-sticky {
+                    position: sticky;
+                    top: 84px; 
+                    align-self: start;
+                    max-height: calc(100vh - 104px);
+                    overflow-y: auto;
+                }
+            }
         </style>
 
         @if($showDetailView && ! empty($createdTicket))
@@ -109,11 +118,11 @@
                             </div>
                             @if($sudahCheckin)
                                 <span style="display: inline-block; background-color: #e6f4ec; color: #1f6e43; font-size: 11.5px; font-weight: 600; padding: 5px 14px; border-radius: 8px;">
-                                    Sudah Scan
+                                    Sudah Masuk
                                 </span>
                             @else
                                 <span style="display: inline-block; background-color: #fbf0d9; color: #9c6f19; font-size: 11.5px; font-weight: 600; padding: 5px 14px; border-radius: 8px;">
-                                    Belum Scan
+                                    Belum Masuk
                                 </span>
                             @endif
                         </div>
@@ -368,13 +377,14 @@
                                 <label style="display: block; font-size: 11px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
                                     Nomor WhatsApp <span style="color: #dc2626;">*</span>
                                 </label>
-                                <div style="position: relative; display: flex; align-items: center;">
-                                    <x-heroicon-o-chat-bubble-oval-left style="position: absolute; left: 12px; width: 16px; height: 16px; color: #8c9893; pointer-events: none;" />
+                                <div wire:ignore class="tu-wa-wrapper">
+                                    <input type="hidden" id="wa-kode-negara" wire:model="kode_negara" value="+62">
                                     <input
-                                        type="text"
+                                        id="wa-petugas-input"
+                                        type="tel"
                                         wire:model="no_wa"
-                                        placeholder="0812 3456 7890"
-                                        style="width: 100%; padding: 10px 12px 10px 36px; border: 1px solid #e5e1d8; border-radius: 10px; font-size: 13px; color: #13332b; outline: none;"
+                                        placeholder="812 3456 7890"
+                                        style="width: 100%; padding-top: 10px; padding-bottom: 10px; padding-right: 12px; border: 1px solid #e5e1d8; border-radius: 10px; font-size: 13px; color: #13332b; background: #ffffff; outline: none;"
                                     >
                                 </div>
                             </div>
@@ -410,6 +420,7 @@
                                 >
                                     <option value="Perempuan">Perempuan</option>
                                     <option value="Laki-laki">Laki-laki</option>
+                                    <option value="Tidak Memberitahu">Tidak ingin memberitahu</option>
                                 </select>
                             </div>
 
@@ -441,6 +452,7 @@
                                     <option value="Katolik">Katolik</option>
                                     <option value="Buddha">Buddha</option>
                                     <option value="Konghucu">Konghucu</option>
+                                    <option value="Tidak Memberitahu">Tidak ingin memberitahu</option>
                                 </select>
                             </div>
 
@@ -495,34 +507,35 @@
                                         wire:key="anggota-{{ $index }}"
                                         style="background-color: #f6f4ef; border: 1px solid #ebe7df; border-radius: 12px; padding: 14px;"
                                     >
-                                        <div class="tu-anggota-grid">
+                                        <div class="tu-anggota-grid" style="align-items: end;">
                                             <div>
-                                                <label style="display: block; font-size: 10.5px; font-weight: 600; color: #13332b; margin-bottom: 5px;">
+                                                <label style="display: block; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: #13332b; margin-bottom: 5px; white-space: nowrap;">
                                                     Nama anggota
                                                 </label>
                                                 <input
                                                     type="text"
                                                     wire:model="rombongan.{{ $index }}.nama"
                                                     placeholder="Nama lengkap"
-                                                    style="width: 100%; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; color: #13332b; background-color: #ffffff; outline: none;"
+                                                    style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; line-height: 1.2; color: #13332b; background-color: #ffffff; outline: none;"
                                                 >
                                             </div>
 
                                             <div>
-                                                <label style="display: block; font-size: 10.5px; font-weight: 600; color: #13332b; margin-bottom: 5px;">
+                                                <label style="display: block; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: #13332b; margin-bottom: 5px; white-space: nowrap;">
                                                     Jenis kelamin
                                                 </label>
                                                 <select
                                                     wire:model="rombongan.{{ $index }}.jenis_kelamin"
-                                                    style="width: 100%; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; color: #13332b; background-color: #ffffff; outline: none;"
+                                                    style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 26px 0 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; line-height: 1.2; color: #13332b; background-color: #ffffff; outline: none;"
                                                 >
                                                     <option value="Laki-laki">Laki-laki</option>
                                                     <option value="Perempuan">Perempuan</option>
+                                                    <option value="Tidak Memberitahu">Tidak ingin memberitahu</option>
                                                 </select>
                                             </div>
 
                                             <div>
-                                                <label style="display: block; font-size: 10.5px; font-weight: 600; color: #13332b; margin-bottom: 5px;">
+                                                <label style="display: block; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: #13332b; margin-bottom: 5px; white-space: nowrap;">
                                                     Usia (tahun)
                                                 </label>
                                                 <input
@@ -531,17 +544,17 @@
                                                     max="120"
                                                     wire:model.live="rombongan.{{ $index }}.usia"
                                                     placeholder="25"
-                                                    style="width: 100%; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; color: #13332b; background-color: #ffffff; outline: none;"
+                                                    style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; line-height: 1.2; color: #13332b; background-color: #ffffff; outline: none;"
                                                 >
                                             </div>
 
                                             <div>
-                                                <label style="display: block; font-size: 10.5px; font-weight: 600; color: #13332b; margin-bottom: 5px;">
+                                                <label style="display: block; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: #13332b; margin-bottom: 5px; white-space: nowrap;">
                                                     Agama
                                                 </label>
                                                 <select
                                                     wire:model="rombongan.{{ $index }}.agama"
-                                                    style="width: 100%; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; color: #13332b; background-color: #ffffff; outline: none;"
+                                                    style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 26px 0 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; line-height: 1.2; color: #13332b; background-color: #ffffff; outline: none;"
                                                 >
                                                     <option value="Hindu">Hindu</option>
                                                     <option value="Islam">Islam</option>
@@ -549,32 +562,33 @@
                                                     <option value="Katolik">Katolik</option>
                                                     <option value="Buddha">Buddha</option>
                                                     <option value="Konghucu">Konghucu</option>
+                                                    <option value="Tidak Memberitahu">Tidak ingin memberitahu</option>
                                                 </select>
                                             </div>
 
                                             <div>
-                                                <label style="display: block; font-size: 10.5px; font-weight: 600; color: #13332b; margin-bottom: 5px;">
+                                                <label style="display: block; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: #13332b; margin-bottom: 5px; white-space: nowrap;">
                                                     Warga negara
                                                 </label>
                                                 <select
                                                     wire:model="rombongan.{{ $index }}.warga_negara"
-                                                    style="width: 100%; padding: 8px 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; color: #13332b; background-color: #ffffff; outline: none;"
+                                                    style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 26px 0 10px; border: 1px solid #e5e1d8; border-radius: 8px; font-size: 12.5px; line-height: 1.2; color: #13332b; background-color: #ffffff; outline: none;"
                                                 >
                                                     <option value="WNI">WNI</option>
                                                     <option value="WNA">WNA</option>
                                                 </select>
                                             </div>
 
-                                            <div style="padding-bottom: 6px; min-width: 78px;">
-                                                <div style="font-size: 10.5px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
+                                            <div style="min-width: 78px;">
+                                                <div style="font-size: 10.5px; font-weight: 600; line-height: 1.3; color: #13332b; margin-bottom: 5px; white-space: nowrap;">
                                                     Harga tiket
                                                 </div>
-                                                <div style="font-size: 13px; font-weight: 700; color: #13332b; white-space: nowrap;">
+                                                <div style="height: 36px; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: #13332b; white-space: nowrap;">
                                                     Rp{{ number_format($hargaBaris, 0, ',', '.') }}
                                                 </div>
                                             </div>
 
-                                            <div style="padding-bottom: 2px;">
+                                            <div>
                                                 <button
                                                     type="button"
                                                     wire:click="hapusAnggota({{ $index }})"
@@ -593,7 +607,7 @@
                 </div>
 
                 {{-- KOLOM KANAN: RINGKASAN PEMESANAN --}}
-                <div style="background-color: #ffffff; border: 1px solid #ebe7df; border-radius: 14px; padding: 24px;">
+                <div class="ringkasan-sticky" style="background-color: #ffffff; border: 1px solid #ebe7df; border-radius: 14px; padding: 24px;">
                     <h2 style="font-family: 'Lora', serif; font-size: 20px; font-weight: 600; color: #13332b; margin: 0 0 16px;">
                         Ringkasan Pemesanan
                     </h2>
@@ -661,4 +675,9 @@
             </div>
         @endif
     </div>
+    @vite(['resources/js/pesan-tiket.js'])
+    <style>
+        .tu-wa-wrapper .iti { width: 100%; display: block; }
+        .iti--container { z-index: 9999; }
+    </style>
 </x-filament-panels::page>
