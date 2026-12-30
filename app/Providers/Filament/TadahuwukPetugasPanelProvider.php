@@ -13,6 +13,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -30,8 +31,11 @@ class TadahuwukPetugasPanelProvider extends PanelProvider
             ->id('tadahuwuk-petugas')
             ->path('tadahuwuk-petugas')
             ->spa()
-            ->brandName('')
+            ->brandName('Tadah Uwuk')
             ->login()
+            ->colors([
+                'primary' => Color::hex('#073D32'),
+            ])
             ->viteTheme('resources/css/filament/tadahuwuk-petugas/theme.css')
             ->sidebarFullyCollapsibleOnDesktop()
             ->navigationGroups([
@@ -50,7 +54,7 @@ class TadahuwukPetugasPanelProvider extends PanelProvider
                 fn (): string => Blade::render('
                     <link rel="preconnect" href="https://fonts.googleapis.com">
                     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-                    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+                    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Open+Sans:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
                     <style>
                         .tu-topbar-brand-wrap {
                             display: flex;
@@ -92,6 +96,40 @@ class TadahuwukPetugasPanelProvider extends PanelProvider
                             .fi-topbar button:not(.tu-sidebar-toggle-btn)[x-on\:click*="$store.sidebar"] {
                                 display: none !important;
                             }
+                        }
+
+                        /* Tampilan halaman login petugas mengikuti panel pengelola */
+                        .fi-body:has(.fi-simple-layout) {
+                            font-family: "Open Sans", sans-serif !important;
+                            background-color: #f5f0e6 !important;
+                        }
+
+                        .fi-simple-main {
+                            background-color: #ffffff !important;
+                            border-radius: 12px !important;
+                            border: 1px solid #e8e5dd !important;
+                            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+                        }
+
+                        .fi-simple-main .fi-logo,
+                        .fi-simple-main .fi-simple-header-heading {
+                            font-family: "Open Sans", sans-serif !important;
+                            font-weight: 700 !important;
+                            color: #09090b !important;
+                        }
+
+                        .fi-simple-main .fi-input-wrp:not(.fi-invalid):focus-within {
+                            box-shadow: 0 0 0 2px #073D32 !important;
+                        }
+
+                        .fi-simple-main button[type="submit"] {
+                            background-color: #073D32 !important;
+                            border-color: #073D32 !important;
+                            color: #ffffff !important;
+                        }
+
+                        .fi-simple-main button[type="submit"]:hover {
+                            background-color: #245342 !important;
                         }
                     </style>
                 ')
