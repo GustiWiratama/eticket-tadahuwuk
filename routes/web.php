@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 Route::get('/', function () {
 
     $now = now('Asia/Makassar');
-    $batasWaktu = $now->copy()->subHours(2);
+    $batasWaktu = $now->copy()->subMinutes(90);
 
     $kuotaRow = DB::table('kuota_harian')
         ->where('tanggal_kunjungan', $now->toDateString())
@@ -62,9 +62,12 @@ Route::get('/', function () {
     } elseif ($persenKepadatan <= 50) {
         $labelKepadatan = 'Sedang';
         $warnaKepadatan = '#b59449';
+    } elseif ($persenKepadatan <= 75) {
+        $labelKepadatan = 'Ramai';
+        $warnaKepadatan = '#d97706';
     } else {
         $labelKepadatan = 'Ramai';
-        $warnaKepadatan = $persenKepadatan <= 75 ? '#d97706' : '#b91c1c';
+        $warnaKepadatan = '#b91c1c';
     }
 
     $kepadatan = [
