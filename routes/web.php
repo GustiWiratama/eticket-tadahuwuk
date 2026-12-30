@@ -120,3 +120,7 @@ Route::post('/midtrans/callback', [TiketController::class, 'callback'])->name('m
 // Biar bagian lihat semua tiket langsung ke data tiket
 Route::get('/data-tiket', [TiketController::class, 'index'])->name('tiket.index');
 Route::post('/ulasan', [UlasanController::class, 'store'])->name('ulasan.store');
+
+//kepadatan saat melakukan pembelian tiket
+Route::get('/api/kepadatan-slot', [TiketController::class, 'cekKepadatanSlot'])
+    ->name('tiket.kepadatan-slot');

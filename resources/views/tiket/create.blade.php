@@ -5,6 +5,16 @@
 @section('content')
 @php
     $hargaDewasa = $hargaDewasa ?? 15000;
+    $slots = $slots ?? [
+        '08.00 – 09.00',
+        '09.00 – 10.00',
+        '10.00 – 11.00',
+        '11.00 – 12.00',
+        '13.00 – 14.00',
+        '15.00 – 16.00',
+        '17.00 – 18.00',
+    ];
+    $hargaDewasa = $hargaDewasa ?? 15000;
     $slots = $slots ?? ['08.00 – 09.00', '09.00 – 10.00', '10.00 – 11.00', '11.00 – 12.00'];
     $initialSlot = old('jam_kunjungan', '');
     $initialDate = old('tanggal_kunjungan', '');
@@ -26,40 +36,6 @@
      data-old-kewarganegaraan="{{ e(old('kewarganegaraan', '')) }}"
      class="min-h-screen bg-[#f7f5f0] font-['Inter'] text-[#243c30]">
 
-    <!-- HEADER JUDUL & STEP INDICATOR DI BAWAH JUDUL -->
-    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0 pt-10 pb-8 md:pt-14 md:pb-10">
-        <div class="max-w-[950px] flex flex-col gap-[8px]">
-            <h1 id="page-main-title" class="font-['Instrument_Serif'] font-[400] text-[42px] sm:text-[52px] text-[#1c3b2b] tracking-[-0.01em] leading-[1.05]">
-                Pemesanan Tiket
-            </h1>
-            <p id="page-main-desc" class="font-['Inter'] font-[400] text-[14px] text-[#748077] leading-[1.6]">
-                Awali perjalanan menuju ketenangan. Pilih waktu dan lengkapi data kunjungan Anda.
-            </p>
-        </div>
-
-        <!-- INDIKATOR LANGKAH -->
-        <div class="mt-6 flex flex-wrap items-center gap-3 text-[13px]">
-            <div id="step-badge-1" class="flex items-center gap-2.5 text-[#1c3b2b] font-[700]">
-                <span class="flex h-[28px] w-[28px] items-center justify-center rounded-full bg-[#1c3b2b] text-white font-[600] text-[12px]">1</span>
-                <span>Data Tiket</span>
-            </div>
-
-            <span class="w-[24px] h-[1px] bg-[#c5cbc5]"></span>
-
-            <div id="step-badge-2" class="flex items-center gap-2.5 text-[#748077] font-[400]">
-                <span class="flex h-[28px] w-[28px] items-center justify-center rounded-full border border-[#dfe3db] bg-transparent text-[#748077] text-[12px]">2</span>
-                <span>Pembayaran</span>
-            </div>
-
-            <span class="w-[24px] h-[1px] bg-[#c5cbc5]"></span>
-
-            <div id="step-badge-3" class="flex items-center gap-2.5 text-[#748077] font-[400]">
-                <span class="flex h-[28px] w-[28px] items-center justify-center rounded-full border border-[#dfe3db] bg-transparent text-[#748077] text-[12px]">3</span>
-                <span>E-Ticket</span>
-            </div>
-        </div>
-    </div>
-
     <form id="booking-form"
           method="POST"
           action="{{ route('tiket.store') }}"
@@ -78,6 +54,20 @@
         <!-- TAHAP 1: DATA TIKET                                                   -->
         <!-- ===================================================================== -->
         <div id="step-1-content">
+
+            <!-- HEADER JUDUL (Di dalam step-1-content agar hilang saat pindah ke Step 2) -->
+            <div class="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0 pt-10 pb-6 md:pt-14 md:pb-8">
+                <div class="max-w-[950px] flex flex-col gap-[8px]">
+                    <h1 id="page-main-title" class="font-['Instrument_Serif'] font-[400] text-[42px] sm:text-[52px] text-[#1c3b2b] tracking-[-0.01em] leading-[1.05]">
+                        Pemesanan Tiket
+                    </h1>
+                    <p id="page-main-desc" class="font-['Inter'] font-[400] text-[14px] text-[#748077] leading-[1.6]">
+                        Awali perjalanan menuju ketenangan. Pilih waktu dan lengkapi data kunjungan Anda.
+                    </p>
+                </div>
+            </div>
+
+            <!-- KONTEN FORM STEP 1 -->
             <div class="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-0 pb-14">
                 <div class="flex flex-col lg:flex-row items-start justify-between gap-[24px]">
 
@@ -131,25 +121,52 @@
                                     <span class="font-['Inter'] font-[400] text-[11px] text-[#748077]">Waktu setempat · WITA</span>
                                 </div>
 
-                                <div id="slots-container" class="grid grid-cols-2 sm:grid-cols-4 gap-[10px]">
+                                <!-- Container Horizontal Scroll -->
+                                <div id="slots-container"
+                                     class="flex flex-row gap-[10px] overflow-x-auto pb-2 pt-1 snap-x snap-mandatory scroll-smooth"
+                                     style="scrollbar-width: thin; scrollbar-color: #dfe3db transparent;">
                                     @foreach ($slots as $slot)
                                         @php
                                             $isActive = ($initialSlot !== '' && $slot === $initialSlot);
                                         @endphp
                                         <button type="button"
                                                 data-slot="{{ $slot }}"
-                                                class="slot-btn h-[40px] flex flex-row justify-center items-center gap-[6px] rounded-[8px] border text-[12px] font-['Inter'] font-[400] transition cursor-pointer {{ $isActive ? 'bg-[#1c3b2b] border-[#1c3b2b] text-[#ffffff]' : 'bg-[#ffffff] border-[#dfe3db] text-[#748077] hover:border-[#1c3b2b] hover:text-[#1c3b2b]' }}">
+                                                class="slot-btn shrink-0 snap-start min-w-[140px] h-[44px] px-4 flex flex-row justify-center items-center gap-[6px] rounded-[8px] border text-[12px] font-['Inter'] font-[500] transition-all duration-300 cursor-pointer opacity-0 translate-y-2 {{ $isActive ? 'is-active ring-2 ring-offset-1 ring-[#1c3b2b]' : '' }} bg-[#D3DDD3]/45 border-[#D3DDD3] text-[#1c3b2b]">
                                             <span class="check-icon w-[13px] shrink-0 h-[13px] {{ $isActive ? 'inline-flex' : 'hidden' }} items-center">
                                                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="M10.8328 3.25L4.87505 9.2079L2.16699 6.49976" stroke-width="1.6" stroke-linecap="round" stroke="white"/>
+                                                    <path d="M10.8328 3.25L4.87505 9.2079L2.16699 6.49976" stroke-width="1.8" stroke-linecap="round" stroke="currentColor"/>
                                                 </svg>
                                             </span>
                                             <span>{{ $slot }}</span>
                                         </button>
                                     @endforeach
                                 </div>
+
                                 <p id="error-jam" class="hidden text-xs text-red-600 font-medium"></p>
+
+                                <!-- Notifikasi Status Inline (Sepi / Sedang / Penuh) -->
+                                <div id="slot-density-warning"
+                                     class="hidden mt-1 flex items-center gap-2 rounded-[8px] border px-3.5 py-2.5 text-[12px] font-['Inter'] transition-all duration-300">
+                                    <span id="slot-density-dot" class="h-2.5 w-2.5 shrink-0 rounded-full"></span>
+                                    <span id="slot-density-message" class="leading-snug"></span>
+                                </div>
                             </div>
+                        </div>
+
+                        <!-- Pop-up (Toast) Status Kepadatan di Pojok Kanan Bawah -->
+                        <div id="slot-density-popup"
+                             class="hidden fixed bottom-5 right-5 z-50 max-w-sm flex items-start gap-3 rounded-[10px] border px-4 py-3 text-[12px] shadow-lg transition-all duration-300">
+                            <span id="slot-popup-dot" class="h-2.5 w-2.5 shrink-0 rounded-full mt-1"></span>
+                            <div class="flex flex-col gap-0.5">
+                                <strong id="slot-popup-title" class="text-[13px]"></strong>
+                                <span id="slot-popup-message" class="leading-relaxed"></span>
+                            </div>
+                            <button type="button"
+                                    onclick="document.getElementById('slot-density-popup').classList.add('hidden')"
+                                    class="ml-2 text-current opacity-60 hover:opacity-100 cursor-pointer"
+                                    aria-label="Tutup">
+                                ✕
+                            </button>
                         </div>
 
                         <!-- KARTU JUMLAH KUNJUNGAN -->
@@ -279,10 +296,10 @@
                         <!-- KARTU 1: DESTINASI PILIHAN -->
                         <div class="w-full flex flex-col bg-[#1c3b2b] rounded-[10px] overflow-hidden">
                             <img src="{{ asset('images/prosesi-penyucian-diri-dengan-air-suci.jpg') }}"
-                                data-fallback="{{ asset('images/panduan-penglukatan.jpg') }}"
-                                onerror="this.onerror=null; this.src=this.dataset.fallback;"
-                                alt="Prosesi penyucian diri dengan air suci"
-                                class="w-full h-[380px] sm:h-[464px] object-cover"/>
+                                 data-fallback="{{ asset('images/panduan-penglukatan.jpg') }}"
+                                 onerror="this.onerror=null; this.src=this.dataset.fallback;"
+                                 alt="Prosesi penyucian diri dengan air suci"
+                                 class="w-full h-[380px] sm:h-[464px] object-cover"/>
 
                             <div class="flex flex-col gap-[8px] p-[24px]">
                                 <span class="font-['Inter'] font-[400] text-[8px] text-[#d3ddd3] tracking-[1.7px] uppercase">
@@ -378,21 +395,22 @@
                 </div>
             </div>
 
-            <!-- BILAH LANJUT PEMESANAN BAWAH -->
-            <div class="w-full min-h-[108px] py-6 bg-[#ffffff] border-t border-[#dfe3db] flex items-center">
-                <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0 flex justify-end">
+            <!-- BILAH LANJUT PEMESANAN BAWAH (Penuh kiri-kanan, diam di bawah, ikut hilang di Step 2) -->
+            <footer data-name="Lanjut pemesanan" class="w-full min-h-[108px] bg-[#ffffff] border-t border-[#dfe3db] flex items-center">
+                <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-0 py-[28px] flex justify-end">
                     <button type="button"
                             id="btn-lanjut-step-1"
-                            class="w-full sm:w-[246px] h-[50px] flex flex-row justify-center items-center gap-[10px] bg-[#1c3b2b] border border-[#1c3b2b] rounded-[6px] text-[#ffffff] font-['Inter'] font-[500] text-[13px] hover:bg-[#152e22] transition cursor-pointer">
-                        <span>Lanjut</span>
-                        <span class="w-[18px] shrink-0 h-[18px] flex items-center justify-center">
+                            data-name="Tombol tindakan"
+                            class="w-full sm:w-[246px] h-[50px] flex flex-row justify-center items-center gap-[10px] bg-[#1c3b2b] hover:bg-[#152e22] border border-[#1c3b2b] rounded-[6px] transition cursor-pointer">
+                        <span data-name="Label" class="whitespace-nowrap font-['Inter'] font-[500] text-[13px] text-[#ffffff]">Lanjut</span>
+                        <div data-name="Lanjut" class="w-[18px] shrink-0 h-[18px] [&>svg]:block">
                             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M6 4.5C6 4.36072 6.03879 4.22418 6.11201 4.1057C6.18524 3.98722 6.29001 3.89147 6.41459 3.82918C6.53917 3.76689 6.67863 3.74052 6.81735 3.75303C6.95608 3.76554 7.08857 3.81643 7.2 3.9L13.2 8.4C13.2931 8.46986 13.3687 8.56045 13.4208 8.66459C13.4729 8.76873 13.5 8.88357 13.5 9C13.5 9.11643 13.4729 9.23127 13.4208 9.33541C13.3687 9.43955 13.2931 9.53014 13.2 9.6L7.2 14.1C7.08857 14.1836 6.95608 14.2345 6.81735 14.247C6.67863 14.2595 6.53917 14.2331 6.41459 14.1708C6.29001 14.1085 6.18524 14.0128 6.11201 13.8943C6.03879 13.7758 6 13.6393 6 13.5V4.5Z" fill="white"/>
                             </svg>
-                        </span>
+                        </div>
                     </button>
                 </div>
-            </div>
+            </footer>
         </div>
 
         <!-- ===================================================================== -->
@@ -408,6 +426,5 @@
 @vite(['resources/js/create.js', 'resources/js/detail-pemesanan.js'])
 <script src="https://app.sandbox.midtrans.com/snap/snap.js"
         data-client-key="{{ config('midtrans.client_key') }}"></script>
-
 
 @endsection

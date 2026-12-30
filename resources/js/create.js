@@ -75,6 +75,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }];
     let anakEntries = [];
 
+    // Menyimpan data kepadatan slot dari API: { "08.00 – 09.00": { status, terpesan, kapasitas }, ... }
+    let slotDensityMap = {};
+    let densityPopupTimer = null;
+
     // Instance intl-tel-input untuk dropdown kode negara semua negara
     let itiInstance = null;
 
@@ -126,6 +130,7 @@ document.addEventListener('DOMContentLoaded', function () {
             console.warn('intlTelInput gagal dimuat:', err);
         }
     }
+
     function escapeHtml(str) {
         return String(str ?? '')
             .replace(/&/g, '&amp;')
@@ -150,12 +155,161 @@ document.addEventListener('DOMContentLoaded', function () {
         }).format(dateObj);
     }
 
-    // Ambil sisa kuota untuk tanggal yang dipilih (null jika tanggal belum dipilih, 0 jika belum dibuka pengelola)
+    // Ambil sisa kuota untuk tanggal yang dipilih (null jika tanggal belum dipilih, undefined jika belum dibuka)
     function getSisaKuota() {
         if (!state.date) return null;
         return Object.prototype.hasOwnProperty.call(kuotaMap, state.date)
             ? Number(kuotaMap[state.date])
-            : 0;
+            : undefined;
+    }
+
+ // Warna kotak jam berdasarkan status kepadatan
+    function getSlotColorClasses(status, isActive) {
+        if (status === 'Padat' || status === 'Penuh' || status === 'Ramai') {
+            return isActive
+                ? 'bg-[#dc2626] border-[#b91c1c] text-white ring-2 ring-offset-1 ring-[#dc2626]'
+                : 'bg-[#fef2f2] border-[#fca5a5] text-[#991b1b] hover:bg-[#fee2e2]';
+        }
+        if (status === 'Sedang' || status === 'Cukup Padat') {
+            return isActive
+                ? 'bg-[#D9B96E] border-[#b89644] text-[#1c3b2b] ring-2 ring-offset-1 ring-[#D9B96E]'
+                : 'bg-[#D9B96E]/25 border-[#D9B96E] text-[#714912] hover:bg-[#D9B96E]/40';
+        }
+        // Default: Lengang (Hijau #D3DDD3)
+        return isActive
+            ? 'bg-[#1c3b2b] border-[#1c3b2b] text-white ring-2 ring-offset-1 ring-[#1c3b2b]'
+            : 'bg-[#D3DDD3]/45 border-[#D3DDD3] text-[#1c3b2b] hover:bg-[#D3DDD3]/75';
+    }
+    // Terapkan warna + status aktif ke semua tombol jam
+    function applySlotStyles() {
+        document.querySelectorAll('.slot-btn').forEach((btn) => {
+            const label = btn.dataset.slot || btn.textContent.trim();
+            const isActive = btn.classList.contains('is-active');
+            const info = slotDensityMap[label];
+            const status = info ? info.status : 'Lengang';
+
+            btn.className = `slot-btn shrink-0 snap-start min-w-[140px] h-[44px] px-4 flex flex-row justify-center items-center gap-[6px] rounded-[8px] border text-[12px] font-['Inter'] font-[500] transition-all duration-300 cursor-pointer ${isActive ? 'is-active' : ''} ${getSlotColorClasses(status, isActive)}`;
+
+            // Paksa warna aktif & teks agar tidak pernah kalah oleh CSS/Tailwind
+            if (isActive) {
+                if (status === 'Padat' || status === 'Penuh' || status === 'Ramai') {
+                    btn.style.backgroundColor = '#dc2626';
+                    btn.style.borderColor = '#b91c1c';
+                    btn.style.color = '#ffffff';
+                } else if (status === 'Sedang' || status === 'Cukup Padat') {
+                    btn.style.backgroundColor = '#D9B96E';
+                    btn.style.borderColor = '#b89644';
+                    btn.style.color = '#1c3b2b';
+                } else {
+                    btn.style.backgroundColor = '#1c3b2b';
+                    btn.style.borderColor = '#1c3b2b';
+                    btn.style.color = '#ffffff';
+                }
+            } else {
+                btn.style.backgroundColor = '';
+                btn.style.borderColor = '';
+                btn.style.color = '';
+            }
+
+            const checkIcon = btn.querySelector('.check-icon');
+            if (checkIcon) {
+                checkIcon.classList.toggle('hidden', !isActive);
+                checkIcon.classList.toggle('inline-flex', isActive);
+            }
+        });
+    }
+
+
+
+    // Notifikasi inline di bawah deretan jam + panggil pop-up toast
+    function updateWarningBox(selectedSlotLabel) {
+        const boxEl = document.getElementById('slot-density-warning');
+        const dotEl = document.getElementById('slot-density-dot');
+        const msgEl = document.getElementById('slot-density-message');
+        if (!boxEl || !dotEl || !msgEl) return;
+
+        const info = slotDensityMap[selectedSlotLabel];
+        if (!info) {
+            boxEl.classList.add('hidden');
+            return;
+        }
+
+        if (info.status === 'Padat' || info.status === 'Penuh' || info.status === 'Ramai') {
+            const pesan = `Pukul ${selectedSlotLabel} pengunjung sangat padat — perkiraan waktu tunggu cukup lama.`;
+            dotEl.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-[#dc2626]';
+            boxEl.className = "mt-1 flex items-center gap-2 rounded-[8px] border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2.5 text-[12px] text-[#991b1b] font-['Inter'] transition-all duration-300";
+            msgEl.textContent = pesan;
+
+            showDensityPopup(`Pukul ${selectedSlotLabel} · Padat`, pesan, 'padat');
+        } else if (info.status === 'Sedang' || info.status === 'Cukup Padat') {
+            const pesan = `Pukul ${selectedSlotLabel} pengunjung mulai cukup ramai — ada kemungkinan waktu tunggu lebih lama.`;
+            dotEl.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-[#D9B96E]';
+            boxEl.className = "mt-1 flex items-center gap-2 rounded-[8px] border border-[#D9B96E] bg-[#D9B96E]/20 px-3.5 py-2.5 text-[12px] text-[#5c4310] font-['Inter'] transition-all duration-300";
+            msgEl.textContent = pesan;
+
+            showDensityPopup(`Pukul ${selectedSlotLabel} · Cukup Padat`, pesan, 'cukup-padat');
+        } else {
+            const pesan = 'Pengunjung masih sepi, suasana santai — waktu masih sangat fleksibel untuk dipilih.';
+            dotEl.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-[#1c3b2b]';
+            boxEl.className = "mt-1 flex items-center gap-2 rounded-[8px] border border-[#b8c6b8] bg-[#D3DDD3]/55 px-3.5 py-2.5 text-[12px] text-[#1c3b2b] font-['Inter'] transition-all duration-300";
+            msgEl.textContent = pesan;
+
+            showDensityPopup(`Pukul ${selectedSlotLabel} · Lengang`, pesan, 'lengang');
+        }
+    }
+
+    // Animasi muncul bertahap + auto-scroll pelan (berhenti saat disentuh/di-hover)
+    function playSlotsIntroAnimation() {
+        const container = document.getElementById('slots-container');
+        const buttons = document.querySelectorAll('.slot-btn');
+        if (!container || buttons.length === 0) return;
+
+        // 1. Muncul perlahan satu per satu dari kiri ke kanan
+        buttons.forEach((btn, idx) => {
+            setTimeout(() => {
+                btn.classList.remove('opacity-0', 'translate-y-2');
+                btn.classList.add('opacity-100', 'translate-y-0');
+            }, idx * 80);
+        });
+
+        // 2. Scroll perlahan ke kanan lalu kembali agar user tahu bisa di-scroll
+        let userInteracted = false;
+        const stopAuto = () => { userInteracted = true; };
+        container.addEventListener('pointerdown', stopAuto, { once: true });
+        container.addEventListener('wheel', stopAuto, { once: true });
+        container.addEventListener('touchstart', stopAuto, { once: true });
+
+        setTimeout(() => {
+            if (userInteracted || container.scrollWidth <= container.clientWidth) return;
+            container.scrollTo({ left: 160, behavior: 'smooth' });
+
+            setTimeout(() => {
+                if (!userInteracted) {
+                    container.scrollTo({ left: 0, behavior: 'smooth' });
+                }
+            }, 1200);
+        }, buttons.length * 80 + 300);
+    }
+
+    async function fetchKepadatanSlot(tanggalYmd) {
+        if (!tanggalYmd) return;
+
+        try {
+            const res = await fetch(`/api/kepadatan-slot?tanggal=${encodeURIComponent(tanggalYmd)}`);
+            if (!res.ok) return;
+
+            const data = await res.json();
+            slotDensityMap = {};
+
+            (data.slots || []).forEach((slot) => {
+                slotDensityMap[slot.label] = slot;
+            });
+
+            applySlotStyles();
+            if (state.slot) updateWarningBox(state.slot);
+        } catch (err) {
+            console.error('Gagal mengambil kepadatan slot:', err);
+        }
     }
 
     // Simpan isi form pengunjung sebelum render ulang saat jumlah tiket berubah
@@ -322,7 +476,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                 <option value="">Pilih agama</option>
                                 <option value="Hindu" ${entry.agama === 'Hindu' ? 'selected' : ''}>Hindu</option>
                                 <option value="Islam" ${entry.agama === 'Islam' ? 'selected' : ''}>Islam</option>
-                                <option value="Kristen Protestan" ${entry.agama === 'Kristen Protestan' ? 'selected' : ''}>Kristen Protestan</option>
+                                <option value="Kristen" ${entry.agama === 'Kristen' ? 'selected' : ''}>Kristen Protestan</option>
                                 <option value="Katolik" ${entry.agama === 'Katolik' ? 'selected' : ''}>Katolik</option>
                                 <option value="Buddha" ${entry.agama === 'Buddha' ? 'selected' : ''}>Buddha</option>
                                 <option value="Konghucu" ${entry.agama === 'Konghucu' ? 'selected' : ''}>Konghucu</option>
@@ -418,7 +572,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                 <option value="">Pilih agama</option>
                                 <option value="Hindu" ${entry.agama === 'Hindu' ? 'selected' : ''}>Hindu</option>
                                 <option value="Islam" ${entry.agama === 'Islam' ? 'selected' : ''}>Islam</option>
-                                <option value="Kristen Protestan" ${entry.agama === 'Kristen Protestan' ? 'selected' : ''}>Kristen Protestan</option>
+                                <option value="Kristen" ${entry.agama === 'Kristen' ? 'selected' : ''}>Kristen Protestan</option>
                                 <option value="Katolik" ${entry.agama === 'Katolik' ? 'selected' : ''}>Katolik</option>
                                 <option value="Buddha" ${entry.agama === 'Buddha' ? 'selected' : ''}>Buddha</option>
                                 <option value="Konghucu" ${entry.agama === 'Konghucu' ? 'selected' : ''}>Konghucu</option>
@@ -467,21 +621,21 @@ document.addEventListener('DOMContentLoaded', function () {
             if (sisaKuota === null) {
                 infoKuota.textContent = 'Pilih tanggal kunjungan';
                 infoKuota.className = 'px-3 py-1 rounded-full text-[12px] font-["Inter"] font-[500] bg-[#f3f5f1] text-[#1c3b2b]';
-            } else if (sisaKuota <= 0) {
-                infoKuota.textContent = 'Kuota penuh / belum dibuka';
+            } else if (sisaKuota === undefined) {
+                infoKuota.textContent = 'Jadwal belum dibuka';
                 infoKuota.className = 'px-3 py-1 rounded-full text-[12px] font-["Inter"] font-[500] bg-red-100 text-red-700';
+            } else if (sisaKuota <= 0) {
+                infoKuota.textContent = 'Diperkirakan padat (tetap bisa pesan)';
+                infoKuota.className = 'px-3 py-1 rounded-full text-[12px] font-["Inter"] font-[500] bg-amber-100 text-amber-800';
             } else {
-                infoKuota.textContent = `Sisa kuota: ${sisaKuota} orang`;
+                infoKuota.textContent = `Sisa kuota ideal: ${sisaKuota} orang`;
                 infoKuota.className = 'px-3 py-1 rounded-full text-[12px] font-["Inter"] font-[500] bg-[#e6efe9] text-[#1c3b2b]';
             }
         }
 
         if (errTiket) {
-            if (sisaKuota !== null && sisaKuota <= 0) {
-                errTiket.textContent = 'Kuota kunjungan untuk tanggal ini penuh atau belum dibuka oleh pengelola.';
-                errTiket.classList.remove('hidden');
-            } else if (sisaKuota !== null && totalTiket > sisaKuota) {
-                errTiket.textContent = `Sisa kuota untuk tanggal ini hanya ${sisaKuota} orang.`;
+            if (sisaKuota === undefined) {
+                errTiket.textContent = 'Kuota kunjungan untuk tanggal ini belum dibuka oleh pengelola.';
                 errTiket.classList.remove('hidden');
             } else {
                 errTiket.classList.add('hidden');
@@ -502,8 +656,8 @@ document.addEventListener('DOMContentLoaded', function () {
             btnMinusAnak.classList.toggle('cursor-not-allowed', disabled);
         }
 
-        const maxTotal = sisaKuota !== null ? sisaKuota : 20;
-        const plusDisabled = totalTiket >= maxTotal;
+        // Soft limit: maksimal 20 tiket per transaksi tanpa diblokir oleh sisaKuota
+        const plusDisabled = totalTiket >= 20;
 
         [btnPlusDewasa, btnPlusAnak].forEach((btn) => {
             if (!btn) return;
@@ -513,7 +667,7 @@ document.addEventListener('DOMContentLoaded', function () {
             btn.classList.toggle('cursor-pointer', !plusDisabled);
         });
 
-        const lanjutDisabled = sisaKuota !== null && (sisaKuota <= 0 || totalTiket > sisaKuota);
+        const lanjutDisabled = sisaKuota === undefined;
         if (btnLanjutStep1) {
             btnLanjutStep1.disabled = lanjutDisabled;
             btnLanjutStep1.classList.toggle('opacity-50', lanjutDisabled);
@@ -532,20 +686,18 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.addEventListener('click', function () {
             const target = this.dataset.target;
             const action = this.dataset.action;
-            const sisaKuota = getSisaKuota();
-            const maxTotal = sisaKuota !== null ? sisaKuota : 20;
             const totalSaatIni = state.dewasa + state.anak;
 
             syncEntriesFromDOM();
 
             if (target === 'dewasa') {
-                if (action === 'plus' && totalSaatIni < maxTotal && state.dewasa < 20) {
+                if (action === 'plus' && totalSaatIni < 20 && state.dewasa < 20) {
                     state.dewasa += 1;
                 } else if (action === 'minus' && state.dewasa > 1) {
                     state.dewasa -= 1;
                 }
             } else if (target === 'anak') {
-                if (action === 'plus' && totalSaatIni < maxTotal && state.anak < 20) {
+                if (action === 'plus' && totalSaatIni < 20 && state.anak < 20) {
                     state.anak += 1;
                 } else if (action === 'minus' && state.anak > 0) {
                     state.anak -= 1;
@@ -580,77 +732,45 @@ document.addEventListener('DOMContentLoaded', function () {
                 tanggalWrapper?.classList.remove('border-red-500');
             }
 
-            const sisaKuota = getSisaKuota();
-            if (sisaKuota !== null && sisaKuota > 0 && (state.dewasa + state.anak) > sisaKuota) {
-                syncEntriesFromDOM();
-                while ((state.dewasa + state.anak) > sisaKuota) {
-                    if (state.anak > 0) {
-                        state.anak -= 1;
-                    } else if (state.dewasa > 1) {
-                        state.dewasa -= 1;
-                    } else {
-                        break;
-                    }
-                }
-                renderTicketForms();
-            }
-
             updateAllSummaries();
+            fetchKepadatanSlot(this.value);
         });
     }
 
     const slotButtons = document.querySelectorAll('.slot-btn');
-    const slotRadios = document.querySelectorAll('input[name="jam_kunjungan"]');
 
     function setActiveSlotButton(selectedBtn) {
-        slotButtons.forEach((b) => {
-            b.classList.remove('bg-[#1c3b2b]', 'text-[#ffffff]', 'border-[#1c3b2b]', 'is-active');
-            b.classList.add('bg-[#ffffff]', 'text-[#748077]', 'border-[#dfe3db]');
-            b.querySelector('.check-icon')?.classList.add('hidden');
-            b.querySelector('.check-icon')?.classList.remove('inline-flex');
-        });
-
-        selectedBtn.classList.remove('bg-[#ffffff]', 'text-[#748077]', 'border-[#dfe3db]');
-        selectedBtn.classList.add('bg-[#1c3b2b]', 'text-[#ffffff]', 'border-[#1c3b2b]', 'is-active');
-        selectedBtn.querySelector('.check-icon')?.classList.remove('hidden');
-        selectedBtn.querySelector('.check-icon')?.classList.add('inline-flex');
+        slotButtons.forEach((b) => b.classList.remove('is-active'));
+        selectedBtn.classList.add('is-active');
+        applySlotStyles();
     }
 
     if (slotButtons.length > 0) {
-        const activeBtn = document.querySelector('.slot-btn.is-active, .slot-btn[aria-pressed="true"]');
-        if (activeBtn) {
-            state.slot = activeBtn.dataset.slot || activeBtn.textContent.trim();
-        } else if (state.slot) {
-            const matchedBtn = Array.from(slotButtons).find(
-                (b) => (b.dataset.slot || b.textContent.trim()) === state.slot
-            );
-            if (matchedBtn) setActiveSlotButton(matchedBtn);
-        }
-
         slotButtons.forEach((btn) => {
             btn.addEventListener('click', function () {
+                // Warning: wajib pilih tanggal dulu sebelum pilih jam
+                if (!state.date) {
+                    tanggalWrapper?.classList.add('border-red-500');
+                    if (errTanggal) {
+                        errTanggal.textContent = 'Silakan pilih tanggal kunjungan terlebih dahulu sebelum memilih jam.';
+                        errTanggal.classList.remove('hidden');
+                    }
+                    showDensityPopup(
+                        'Tanggal Belum Dipilih',
+                        'Silakan pilih tanggal kunjungan terlebih dahulu untuk melihat kepadatan dan memilih jam.',
+                        'warning-error'
+                    );
+                    tanggalWrapper?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+
                 setActiveSlotButton(this);
                 state.slot = this.dataset.slot || this.textContent.trim();
                 if (jamKunjunganInput) jamKunjunganInput.value = state.slot;
 
                 errSlot?.classList.add('hidden');
                 updateAllSummaries();
-            });
-        });
-    }
-
-    if (slotRadios.length > 0) {
-        const checkedRadio = document.querySelector('input[name="jam_kunjungan"]:checked');
-        if (checkedRadio) state.slot = checkedRadio.value;
-
-        slotRadios.forEach((radio) => {
-            radio.addEventListener('change', function () {
-                if (this.checked) {
-                    state.slot = this.value;
-                    if (jamKunjunganInput) jamKunjunganInput.value = state.slot;
-                    errSlot?.classList.add('hidden');
-                    updateAllSummaries();
-                }
+                updateWarningBox(state.slot);
             });
         });
     }
@@ -711,17 +831,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } else {
             const sisaKuota = getSisaKuota();
-            const totalTiket = state.dewasa + state.anak;
-            if (sisaKuota <= 0) {
+            if (sisaKuota === undefined) {
                 isValid = false;
                 if (errTiket) {
-                    errTiket.textContent = 'Kuota kunjungan untuk tanggal ini penuh atau belum dibuka oleh pengelola.';
-                    errTiket.classList.remove('hidden');
-                }
-            } else if (totalTiket > sisaKuota) {
-                isValid = false;
-                if (errTiket) {
-                    errTiket.textContent = `Sisa kuota untuk tanggal ini hanya ${sisaKuota} orang.`;
+                    errTiket.textContent = 'Kuota kunjungan untuk tanggal ini belum dibuka oleh pengelola.';
                     errTiket.classList.remove('hidden');
                 }
             }
@@ -836,4 +949,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     renderTicketForms();
     updateAllSummaries();
+    playSlotsIntroAnimation();
+    if (state.date) {
+        fetchKepadatanSlot(state.date);
+    }
 });
