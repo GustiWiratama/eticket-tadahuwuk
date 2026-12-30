@@ -125,10 +125,6 @@
                         </p>
                     </div>
                 </div>
-
-                <p class="mt-4 text-[9px] text-[#899087]">
-                    *Estimasi berdasarkan durasi kunjungan 2 jam terakhir.
-                </p>
             </div>
         </div>
     </div>
