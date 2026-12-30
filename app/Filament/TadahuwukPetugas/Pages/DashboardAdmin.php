@@ -134,7 +134,7 @@ class DashboardAdmin extends BaseDashboard
         $noWaUtama = $this->extractPhone($pemesananArr) ?? $this->extractPhone($pengunjungArr);
 
         $anggotaList = [];
-        $belumScanIds = [];
+        $belumMasukIds = [];
 
         foreach ($details as $idx => $row) {
             $d = (array) $row;
@@ -142,9 +142,9 @@ class DashboardAdmin extends BaseDashboard
             $hargaRow = isset($d['id_harga'], $hargaMap[$d['id_harga']]) ? (array) $hargaMap[$d['id_harga']] : [];
             $verifRow = isset($verifikasiMap[$idDetail]) ? (array) $verifikasiMap[$idDetail] : null;
 
-            $sudahScan = $verifRow !== null;
-            if (! $sudahScan) {
-                $belumScanIds[] = $idDetail;
+            $sudahMasuk = $verifRow !== null;
+            if (! $sudahMasuk) {
+                $belumMasukIds[] = $idDetail;
             }
 
             $usia = (int) ($d['umur'] ?? $d['usia'] ?? 0);
@@ -166,17 +166,17 @@ class DashboardAdmin extends BaseDashboard
                 'warga_negara' => $d['warga_negara'] ?? 'WNI',
                 'kategori' => $kategori,
                 'harga' => $hargaNominal,
-                'sudah_scan' => $sudahScan,
+                'sudah_masuk' => $sudahMasuk,
                 'waktu_masuk' => $waktuVerifRaw
                     ? Carbon::parse($waktuVerifRaw, 'Asia/Makassar')->format('H.i') . ' WITA'
                     : null,
             ];
         }
 
-        $jumlahMasuk = count($anggotaList) - count($belumScanIds);
+        $jumlahMasuk = count($anggotaList) - count($belumMasukIds);
         $statusTiket = strtolower((string) ($eTicketArr['status_tiket'] ?? $eTicketArr['status'] ?? 'aktif'));
 
-        if (empty($belumScanIds)) {
+        if (empty($belumMasukIds)) {
             $this->errorMessage = "Seluruh pengunjung pada kode tiket {$kode} sudah masuk sebelumnya.";
             return;
         }
@@ -212,14 +212,15 @@ class DashboardAdmin extends BaseDashboard
             'waktu_pesan' => $waktuPesanFormatted,
             'jumlah_tiket' => count($anggotaList),
             'total_bayar' => $totalBayar,
+            'metode' => $this->getMetodePembayaran((int) $eTicket->id_pemesanan),
             'pemesan' => $pemesanUtama,
             'rombongan' => $rombongan,
             'has_anak_gratis' => collect($anggotaList)->contains(fn ($a) => $a['harga'] === 0),
         ];
 
-        $this->selectedDetails = ! $pemesanUtama['sudah_scan']
+        $this->selectedDetails = ! $pemesanUtama['sudah_masuk']
             ? [$pemesanUtama['id_detail']]
-            : [$belumScanIds[0]];
+            : [$belumMasukIds[0]];
 
         $this->showModal = true;
     }
@@ -252,17 +253,17 @@ class DashboardAdmin extends BaseDashboard
             return;
         }
 
-        $semuaBelumScan = [];
-        if (! $this->ticketDetail['pemesan']['sudah_scan']) {
-            $semuaBelumScan[] = $this->ticketDetail['pemesan']['id_detail'];
+        $semuaBelumMasuk = [];
+        if (! $this->ticketDetail['pemesan']['sudah_masuk']) {
+            $semuaBelumMasuk[] = $this->ticketDetail['pemesan']['id_detail'];
         }
         foreach ($this->ticketDetail['rombongan'] as $anggota) {
-            if (! $anggota['sudah_scan']) {
-                $semuaBelumScan[] = $anggota['id_detail'];
+            if (! $anggota['sudah_masuk']) {
+                $semuaBelumMasuk[] = $anggota['id_detail'];
             }
         }
 
-        $this->simpanVerifikasi($semuaBelumScan);
+        $this->simpanVerifikasi($semuaBelumMasuk);
     }
 
     protected function simpanVerifikasi(array $detailIds): void
@@ -381,8 +382,8 @@ class DashboardAdmin extends BaseDashboard
                 'tanggalLabel' => $now->translatedFormat('l, d F Y'),
                 'updatedTime' => $now->format('H.i') . ' WITA',
                 'stats' => [
-                    'sudah_scan' => 0,
-                    'belum_scan' => 0,
+                    'sudah_masuk' => 0,
+                    'belum_masuk' => 0,
                     'pendapatan' => 0,
                     'tiket_terjual' => 0,
                     'harga_dewasa' => $hargaDewasa,
@@ -453,6 +454,8 @@ class DashboardAdmin extends BaseDashboard
             ? DB::table('verifikasi_kedatangan')->get()->keyBy('id_detail')
             : collect();
 
+        $this->metodeMapCache = $this->loadMetodePembayaranMap();
+
         $todayMapped = $rows->map(function ($r) use ($allDetails, $allVerif, $today) {
             $arr = (array) $r;
             $idPemesanan = $arr['id_pemesanan'];
@@ -521,6 +524,7 @@ class DashboardAdmin extends BaseDashboard
                 'jumlah' => $jumlahTiket,
                 'jumlah_masuk' => $jumlahMasuk,
                 'total' => (int) ($arr['total_biaya'] ?? $arr['total_bayar'] ?? $arr['total_harga'] ?? 0),
+                'metode' => $this->getMetodePembayaran((int) $idPemesanan),
                 'waktu_masuk' => $waktuMasuk,
                 'status' => $status,
             ];
@@ -528,15 +532,26 @@ class DashboardAdmin extends BaseDashboard
 
         // Hitung 4 Kartu Statistik Hari Ini
         $aktifToday = $todayMapped->where('status', '!=', 'kadaluarsa');
-        $sudahScan = $aktifToday->sum('jumlah_masuk');
-        $belumScan = $aktifToday->sum(fn ($t) => max(0, $t['jumlah'] - $t['jumlah_masuk']));
+        $sudahMasuk = $aktifToday->sum('jumlah_masuk');
+        $belumMasuk = $aktifToday->sum(fn ($t) => max(0, $t['jumlah'] - $t['jumlah_masuk']));
         $tiketTerjual = $aktifToday->sum('jumlah');
         $pendapatan = $aktifToday->sum('total');
         $persenKuota = $kuotaMaks > 0 ? min(100, ($tiketTerjual / $kuotaMaks) * 100) : 0;
         $sisaKuota = max(0, $kuotaMaks - $tiketTerjual);
 
-        // Hitung Kepadatan Pengunjung di Area
-        $persenKepadatan = $kuotaMaks > 0 ? min(100, round(($sudahScan / $kuotaMaks) * 100, 1)) : 0;
+        // Hitung Jumlah Kepadatan Waktunya 90 Menit
+        $nowWitaKepadatan = now('Asia/Makassar');
+        $batasAwalKepadatan = $nowWitaKepadatan->copy()->subMinutes(90);
+
+        $jumlahKepadatan = DB::table('verifikasi_kedatangan')
+            ->whereBetween('waktu_verifikasi', [
+                $batasAwalKepadatan->toDateTimeString(),
+                $nowWitaKepadatan->toDateTimeString(),
+            ])
+            ->distinct()
+            ->count('id_detail');
+
+        $persenKepadatan = $kuotaMaks > 0 ? min(100, round(($jumlahKepadatan / $kuotaMaks) * 100, 1)) : 0;
         if ($persenKepadatan < 25) {
             $labelKepadatan = 'Sepi';
             $warnaKepadatan = '#1f6e43';
@@ -547,7 +562,7 @@ class DashboardAdmin extends BaseDashboard
             $labelKepadatan = 'Ramai';
             $warnaKepadatan = '#d97706';
         } else {
-            $labelKepadatan = 'Ramai';
+            $labelKepadatan = 'Padat';
             $warnaKepadatan = '#b91c1c';
         }
 
@@ -576,8 +591,8 @@ class DashboardAdmin extends BaseDashboard
             'tanggalLabel' => $now->translatedFormat('l, d F Y'),
             'updatedTime' => $now->format('H.i') . ' WITA',
             'stats' => [
-                'sudah_scan' => $sudahScan,
-                'belum_scan' => $belumScan,
+                'sudah_masuk' => $sudahMasuk,
+                'belum_masuk' => $belumMasuk,
                 'pendapatan' => $pendapatan,
                 'tiket_terjual' => $tiketTerjual,
                 'harga_dewasa' => $hargaDewasa,
@@ -586,7 +601,7 @@ class DashboardAdmin extends BaseDashboard
                 'sisa_kuota' => $sisaKuota,
             ],
             'kepadatan' => [
-                'jumlah' => $sudahScan,
+                'jumlah' => $jumlahKepadatan,
                 'label' => $labelKepadatan,
                 'persen' => $persenKepadatan,
                 'warna' => $warnaKepadatan,
@@ -765,6 +780,7 @@ class DashboardAdmin extends BaseDashboard
             'tanggal_kunjungan' => Carbon::parse($tanggalKunjungan, 'Asia/Makassar')->locale('id')->translatedFormat('d F Y'),
             'waktu_pesan' => $carbonPesan->translatedFormat('d M Y') . ' · ' . $carbonPesan->format('H.i') . ' WITA',
             'total_biaya' => (int) ($arr['total_biaya'] ?? 0),
+            'metode' => isset($arr['id_pemesanan']) ? $this->getMetodePembayaran((int) $arr['id_pemesanan']) : '-',
             'jumlah_tiket' => $totalTiket,
             'jumlah_masuk' => $jumlahMasuk,
             'status' => $status,
@@ -778,5 +794,82 @@ class DashboardAdmin extends BaseDashboard
     {
         $this->showDetailModal = false;
         $this->detailModalData = [];
+    }
+
+    protected ?array $metodeMapCache = null;
+
+    protected function loadMetodePembayaranMap(?int $onlyIdPemesanan = null): array
+    {
+        if (! Schema::hasTable('transaksi_pembayaran')) {
+            return [];
+        }
+
+        $query = DB::table('transaksi_pembayaran')
+            ->select('id_transaksi', 'id_pemesanan', 'metode', 'status_pembayaran')
+            ->orderBy('id_transaksi');
+
+        if ($onlyIdPemesanan !== null) {
+            $query->where('id_pemesanan', $onlyIdPemesanan);
+        }
+
+        $statusBerhasil = ['berhasil', 'paid', 'settlement', 'capture'];
+        $best = [];
+
+        foreach ($query->get() as $tx) {
+            $idPem = (int) $tx->id_pemesanan;
+            $metode = trim((string) ($tx->metode ?? ''));
+            $isPaid = in_array(strtolower((string) ($tx->status_pembayaran ?? '')), $statusBerhasil, true);
+
+            if (! isset($best[$idPem])) {
+                $best[$idPem] = ['metode' => $metode, 'paid' => $isPaid];
+                continue;
+            }
+
+            if ($isPaid && ($metode !== '' || ! $best[$idPem]['paid'])) {
+                $best[$idPem] = ['metode' => $metode, 'paid' => true];
+            } elseif (! $best[$idPem]['paid'] && ($metode !== '' || $best[$idPem]['metode'] === '')) {
+                $best[$idPem] = ['metode' => $metode, 'paid' => false];
+            }
+        }
+
+        $result = [];
+        foreach ($best as $idPem => $info) {
+            $result[$idPem] = $this->formatMetodePembayaran($info['metode']);
+        }
+
+        return $result;
+    }
+
+    protected function getMetodePembayaran(int $idPemesanan): string
+    {
+        if ($idPemesanan <= 0) {
+            return '-';
+        }
+
+        if ($this->metodeMapCache !== null) {
+            return $this->metodeMapCache[$idPemesanan] ?? '-';
+        }
+
+        return $this->loadMetodePembayaranMap($idPemesanan)[$idPemesanan] ?? '-';
+    }
+
+    protected function formatMetodePembayaran(?string $metode): string
+    {
+        $raw = strtolower(trim((string) ($metode ?? '')));
+        if ($raw === '') {
+            return '-';
+        }
+
+        return match ($raw) {
+            'cash', 'tunai' => 'Cash',
+            'qris' => 'QRIS',
+            'gopay' => 'GoPay',
+            'shopeepay' => 'ShopeePay',
+            'bank_transfer' => 'Transfer Bank',
+            'echannel' => 'Mandiri Bill',
+            'cstore' => 'Gerai Retail',
+            'credit_card' => 'Kartu Kredit',
+            default => ucwords(str_replace('_', ' ', $raw)),
+        };
     }
 }

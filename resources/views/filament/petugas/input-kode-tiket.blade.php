@@ -172,11 +172,13 @@
                         <tr style="border-bottom: 1px solid #f0ede6; color: #8c9893; font-size: 11px;">
                             <th style="padding: 10px 8px; font-weight: 500;">Kode Tiket</th>
                             <th style="padding: 10px 8px; font-weight: 500;">Nama Pengunjung</th>
-                            <th style="padding: 10px 8px; font-weight: 500;">Tanggal &amp; Jam Mesen Tiket</th>
-                            <th style="padding: 10px 8px; font-weight: 500;">Jumlah Tiket</th>
+                            <th style="padding: 10px 8px; font-weight: 500;">Tanggal &amp; Jam Pesan Tiket</th>
+                            <th style="padding: 10px 8px; font-weight: 500;">Jumlah Pengunjung</th>
                             <th style="padding: 10px 8px; font-weight: 500;">Total Bayar</th>
-                            <th style="padding: 10px 8px; font-weight: 500;">Waktu Masuk</th>
-                            <th style="padding: 10px 8px; font-weight: 500;">Status Kehadiran</th>
+                            <th style="padding: 10px 8px; font-weight: 500; text-align: center;">Metode Pembayaran</th>
+                            <th style="padding: 10px 8px; font-weight: 500; text-align: center;">Waktu Masuk</th>
+                            <th style="padding: 10px 8px; font-weight: 500; text-align: center;">Status Kehadiran</th>
+                            <th style="padding: 10px 8px; font-weight: 500; text-align: center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -193,10 +195,28 @@
                                     {{ $row['waktu_pesan'] }}
                                 </td>
                                 <td style="padding: 14px 8px; color: #13332b; white-space: nowrap;">
-                                    {{ $row['jumlah'] }} tiket
+                                    {{ $row['jumlah'] }} orang
                                 </td>
                                 <td style="padding: 14px 8px; font-weight: 600; color: #13332b; white-space: nowrap;">
                                     Rp{{ number_format($row['total'], 0, ',', '.') }}
+                                </td>
+                                <td style="padding: 14px 8px; text-align: center; white-space: nowrap;">
+                                    @php $metodeLabel = $row['metode'] ?? '-'; @endphp
+                                    @if($metodeLabel === 'Cash')
+                                        <span style="display: inline-flex; align-items: center; background-color: #eaf2ec; color: #1f6e43; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px;">
+                                            Cash
+                                        </span>
+                                    @elseif($metodeLabel === 'QRIS')
+                                        <span style="display: inline-flex; align-items: center; background-color: #eef2ff; color: #3730a3; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px;">
+                                            QRIS
+                                        </span>
+                                    @elseif($metodeLabel === '-')
+                                        <span style="color: #8c9893; font-size: 11px;">-</span>
+                                    @else
+                                        <span style="display: inline-flex; align-items: center; background-color: #f4f1ea; color: #5f6f69; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 9999px;">
+                                            {{ $metodeLabel }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td style="padding: 14px 8px; color: #5f6f69; text-align: center; white-space: nowrap;">
                                     {{ $row['waktu_masuk'] ?? '—' }}
@@ -236,7 +256,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" style="padding: 28px; text-align: center; color: #8c9893;">
+                                <td colspan="9" style="padding: 28px; text-align: center; color: #8c9893;">
                                     Belum ada data tiket pada kategori ini hari ini.
                                 </td>
                             </tr>
@@ -336,6 +356,12 @@
                                 {{ $ticketDetail['jumlah_tiket'] }} tiket · Rp{{ number_format($ticketDetail['total_bayar'], 0, ',', '.') }}
                             </div>
                         </div>
+                        <div>
+                            <div style="font-size: 10.5px; color: #75857f;">Metode Pembayaran</div>
+                            <div style="font-size: 13px; font-weight: 600; color: #13332b;">
+                                {{ $ticketDetail['metode'] ?? '-' }}
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Pemesan Utama --}}
@@ -345,14 +371,14 @@
                         </div>
                         @php $isCheckedMain = in_array($pemesan['id_detail'], $selectedDetails, true); @endphp
                         <div
-                            @if(! $pemesan['sudah_scan']) wire:click="toggleDetail({{ $pemesan['id_detail'] }})" @endif
-                            style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid {{ $isCheckedMain ? '#13332b' : '#ebe7df' }}; border-radius: 10px; background-color: {{ $pemesan['sudah_scan'] ? '#f9f8f5' : '#ffffff' }}; cursor: {{ $pemesan['sudah_scan'] ? 'default' : 'pointer' }};"
+                            @if(! $pemesan['sudah_masuk']) wire:click="toggleDetail({{ $pemesan['id_detail'] }})" @endif
+                            style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid {{ $isCheckedMain ? '#13332b' : '#ebe7df' }}; border-radius: 10px; background-color: {{ $pemesan['sudah_masuk'] ? '#f9f8f5' : '#ffffff' }}; cursor: {{ $pemesan['sudah_masuk'] ? 'default' : 'pointer' }};"
                         >
                             <div style="display: flex; align-items: center; gap: 12px;">
                                 <input
                                     type="checkbox"
-                                    @checked($pemesan['sudah_scan'] || $isCheckedMain)
-                                    @disabled($pemesan['sudah_scan'])
+                                    @checked($pemesan['sudah_masuk'] || $isCheckedMain)
+                                    @disabled($pemesan['sudah_masuk'])
                                     style="width: 16px; height: 16px; accent-color: #13332b;"
                                 >
                                 <div>
@@ -365,7 +391,7 @@
                             </div>
 
                             <div style="text-align: right;">
-                                @if($pemesan['sudah_scan'])
+                                @if($pemesan['sudah_masuk'])
                                     <span style="display: inline-block; background-color: #e6f4ec; color: #1f6e43; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 9999px;">
                                         Sudah Masuk
                                     </span>
@@ -389,14 +415,14 @@
                                 @foreach($ticketDetail['rombongan'] as $anggota)
                                     @php $isChecked = in_array($anggota['id_detail'], $selectedDetails, true); @endphp
                                     <div
-                                        @if(! $anggota['sudah_scan']) wire:click="toggleDetail({{ $anggota['id_detail'] }})" @endif
-                                        style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border: 1.5px solid {{ $isChecked ? '#13332b' : '#ebe7df' }}; border-radius: 10px; background-color: {{ $anggota['sudah_scan'] ? '#f9f8f5' : '#ffffff' }}; cursor: {{ $anggota['sudah_scan'] ? 'default' : 'pointer' }};"
+                                        @if(! $anggota['sudah_masuk']) wire:click="toggleDetail({{ $anggota['id_detail'] }})" @endif
+                                        style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border: 1.5px solid {{ $isChecked ? '#13332b' : '#ebe7df' }}; border-radius: 10px; background-color: {{ $anggota['sudah_masuk'] ? '#f9f8f5' : '#ffffff' }}; cursor: {{ $anggota['sudah_masuk'] ? 'default' : 'pointer' }};"
                                     >
                                         <div style="display: flex; align-items: center; gap: 12px;">
                                             <input
                                                 type="checkbox"
-                                                @checked($anggota['sudah_scan'] || $isChecked)
-                                                @disabled($anggota['sudah_scan'])
+                                                @checked($anggota['sudah_masuk'] || $isChecked)
+                                                @disabled($anggota['sudah_masuk'])
                                                 style="width: 16px; height: 16px; accent-color: #13332b;"
                                             >
                                             <div>
@@ -415,7 +441,7 @@
                                         </div>
 
                                         <div style="text-align: right;">
-                                            @if($anggota['sudah_scan'])
+                                            @if($anggota['sudah_masuk'])
                                                 <span style="display: inline-block; background-color: #e6f4ec; color: #1f6e43; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 9999px;">
                                                     Sudah Masuk
                                                 </span>

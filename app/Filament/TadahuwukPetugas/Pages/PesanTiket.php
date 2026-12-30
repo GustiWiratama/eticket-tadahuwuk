@@ -39,6 +39,9 @@ class PesanTiket extends Page
     // Anggota Rombongan (default kosong [] saat menu dibuka)
     public array $rombongan = [];
 
+    // Metode pembayaran offline (cash | qris)
+    public string $metode_pembayaran = '';
+
     // State Tampilan Detail Data Tiket setelah berhasil simpan
     public bool $showDetailView = false;
     public array $createdTicket = [];
@@ -206,6 +209,7 @@ public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = nul
             'usia' => ['required', 'integer', 'min:0', 'max:120'],
             'agama' => ['required', 'in:Hindu,Islam,Kristen,Katolik,Buddha,Konghucu,Tidak Memberitahu'],
             'warga_negara' => ['required', 'in:WNI,WNA'],
+            'metode_pembayaran' => ['required', 'in:cash,qris'],
         ];
 
         $messages = [
@@ -216,6 +220,8 @@ public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = nul
             'email.max' => 'Alamat email maksimal 100 karakter.',
             'usia.required' => 'Usia pemesan wajib diisi untuk menentukan tarif tiket.',
             'usia.integer' => 'Usia pemesan harus berupa angka.',
+            'metode_pembayaran.required' => 'Pilih metode pembayaran (Cash atau QRIS) terlebih dahulu.',
+            'metode_pembayaran.in' => 'Metode pembayaran harus Cash atau QRIS.',
         ];
 
         foreach ($this->rombongan as $idx => $anggota) {
@@ -282,10 +288,11 @@ public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = nul
         $jumlahDewasa = collect($pesertaList)->where('harga', '>', 0)->count();
         $jumlahAnak = collect($pesertaList)->where('harga', 0)->count();
         $totalBayar = collect($pesertaList)->sum('harga');
+        $metodePembayaran = $this->metode_pembayaran;
 
         $kodeTiket = '';
 
-       $result = DB::transaction(function () use ($nowWita, $today, $stafId, $pesertaList, $totalTiket, $totalBayar, &$kodeTiket) {
+       $result = DB::transaction(function () use ($nowWita, $today, $stafId, $pesertaList, $totalTiket, $totalBayar, $metodePembayaran, &$kodeTiket) {
             $prefix = 'TU-' . $nowWita->format('ym'); // contoh Des 2026: TU-2612
             $nextNumber = 1;
 
@@ -512,6 +519,18 @@ public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = nul
                 $detailIds[] = DB::table('detail_pemesanan')->insertGetId($detInsert);
             }
 
+            // 6. Catat pembayaran offline ke transaksi_pembayaran
+            if (Schema::hasTable('transaksi_pembayaran')) {
+                DB::table('transaksi_pembayaran')->insert([
+                    'id_pemesanan' => $idPemesanan,
+                    'metode' => $metodePembayaran,
+                    'status_pembayaran' => 'paid',
+                    'jumlah_bayar' => $totalBayar,
+                    'waktu_transaksi' => $nowWita->toDateTimeString(),
+                    'waktu_bayar' => $nowWita->toDateTimeString(),
+                ]);
+            }
+
             return [
                 'id_pemesanan' => $idPemesanan,
                 'detail_ids' => $detailIds,
@@ -547,6 +566,7 @@ public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = nul
             'jumlah_dewasa' => $jumlahDewasa,
             'jumlah_anak' => $jumlahAnak,
             'total_bayar' => $totalBayar,
+            'metode_pembayaran' => $metodePembayaran,
             'sudah_checkin' => false,
         ];
 
@@ -637,6 +657,7 @@ public function hitungTiketByUsia(string|int|null $usia, ?int $tarifDewasa = nul
         $this->agama = 'Hindu';
         $this->warga_negara = 'WNI';
         $this->rombongan = [];
+        $this->metode_pembayaran = '';
         $this->resetErrorBag();
     }
 

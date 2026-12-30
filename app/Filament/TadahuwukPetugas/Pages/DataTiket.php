@@ -135,6 +135,8 @@ class DataTiket extends Page
             ? DB::table('verifikasi_kedatangan')->get()->keyBy('id_detail')
             : collect();
 
+        $this->metodeMapCache = $this->loadMetodePembayaranMap();
+
         return $rows->map(function ($r) use ($allDetails, $allVerif, $today) {
             $arr = (array) $r;
             $idPemesanan = $arr['id_pemesanan'];
@@ -201,6 +203,7 @@ class DataTiket extends Page
                 'jumlah' => $jumlahTiket,
                 'jumlah_masuk' => $jumlahMasuk,
                 'total' => (int) ($arr['total_biaya'] ?? $arr['total_bayar'] ?? $arr['total_harga'] ?? 0),
+                'metode' => $this->getMetodePembayaran((int) $idPemesanan),
                 'waktu_masuk' => $waktuMasuk,
                 'status' => $status,
             ];
@@ -218,8 +221,8 @@ class DataTiket extends Page
         $todayTickets = $tickets->where('tanggal', $today);
         $aktifToday = $todayTickets->where('status', '!=', 'kadaluarsa');
 
-        $sudahScan = $aktifToday->sum('jumlah_masuk');
-        $belumScan = $aktifToday->sum(fn ($t) => max(0, $t['jumlah'] - $t['jumlah_masuk']));
+        $sudahMasuk = $aktifToday->sum('jumlah_masuk');
+        $belumMasuk = $aktifToday->sum(fn ($t) => max(0, $t['jumlah'] - $t['jumlah_masuk']));
         $tiketTerjual = $aktifToday->sum('jumlah');
         $pendapatan = $aktifToday->sum('total');
 
@@ -236,8 +239,8 @@ class DataTiket extends Page
         $sisaKuota = max(0, $kuotaMaks - $tiketTerjual);
 
         $stats = [
-            'sudah_scan' => $sudahScan,
-            'belum_scan' => $belumScan,
+            'sudah_masuk' => $sudahMasuk,
+            'belum_masuk' => $belumMasuk,
             'pendapatan' => $pendapatan,
             'tiket_terjual' => $tiketTerjual,
             'kuota_maks' => $kuotaMaks,
@@ -450,6 +453,7 @@ class DataTiket extends Page
             'tanggal_kunjungan' => Carbon::parse($tanggalKunjungan, 'Asia/Makassar')->locale('id')->translatedFormat('d F Y'),
             'waktu_pesan' => $carbonPesan->translatedFormat('d M Y') . ' · ' . $carbonPesan->format('H.i') . ' WITA',
             'total_biaya' => (int) ($arr['total_biaya'] ?? 0),
+            'metode' => isset($arr['id_pemesanan']) ? $this->getMetodePembayaran((int) $arr['id_pemesanan']) : '-',
             'jumlah_tiket' => $totalTiket,
             'jumlah_masuk' => $jumlahMasuk,
             'status' => $status,
@@ -463,5 +467,82 @@ class DataTiket extends Page
     {
         $this->showDetailModal = false;
         $this->detailModalData = [];
+    }
+
+    protected ?array $metodeMapCache = null;
+
+    protected function loadMetodePembayaranMap(?int $onlyIdPemesanan = null): array
+    {
+        if (! Schema::hasTable('transaksi_pembayaran')) {
+            return [];
+        }
+
+        $query = DB::table('transaksi_pembayaran')
+            ->select('id_transaksi', 'id_pemesanan', 'metode', 'status_pembayaran')
+            ->orderBy('id_transaksi');
+
+        if ($onlyIdPemesanan !== null) {
+            $query->where('id_pemesanan', $onlyIdPemesanan);
+        }
+
+        $statusBerhasil = ['berhasil', 'paid', 'settlement', 'capture'];
+        $best = [];
+
+        foreach ($query->get() as $tx) {
+            $idPem = (int) $tx->id_pemesanan;
+            $metode = trim((string) ($tx->metode ?? ''));
+            $isPaid = in_array(strtolower((string) ($tx->status_pembayaran ?? '')), $statusBerhasil, true);
+
+            if (! isset($best[$idPem])) {
+                $best[$idPem] = ['metode' => $metode, 'paid' => $isPaid];
+                continue;
+            }
+
+            if ($isPaid && ($metode !== '' || ! $best[$idPem]['paid'])) {
+                $best[$idPem] = ['metode' => $metode, 'paid' => true];
+            } elseif (! $best[$idPem]['paid'] && ($metode !== '' || $best[$idPem]['metode'] === '')) {
+                $best[$idPem] = ['metode' => $metode, 'paid' => false];
+            }
+        }
+
+        $result = [];
+        foreach ($best as $idPem => $info) {
+            $result[$idPem] = $this->formatMetodePembayaran($info['metode']);
+        }
+
+        return $result;
+    }
+
+    protected function getMetodePembayaran(int $idPemesanan): string
+    {
+        if ($idPemesanan <= 0) {
+            return '-';
+        }
+
+        if ($this->metodeMapCache !== null) {
+            return $this->metodeMapCache[$idPemesanan] ?? '-';
+        }
+
+        return $this->loadMetodePembayaranMap($idPemesanan)[$idPemesanan] ?? '-';
+    }
+
+    protected function formatMetodePembayaran(?string $metode): string
+    {
+        $raw = strtolower(trim((string) ($metode ?? '')));
+        if ($raw === '') {
+            return '-';
+        }
+
+        return match ($raw) {
+            'cash', 'tunai' => 'Cash',
+            'qris' => 'QRIS',
+            'gopay' => 'GoPay',
+            'shopeepay' => 'ShopeePay',
+            'bank_transfer' => 'Transfer Bank',
+            'echannel' => 'Mandiri Bill',
+            'cstore' => 'Gerai Retail',
+            'credit_card' => 'Kartu Kredit',
+            default => ucwords(str_replace('_', ' ', $raw)),
+        };
     }
 }
