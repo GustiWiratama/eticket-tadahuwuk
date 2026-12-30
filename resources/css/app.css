@@ -9,6 +9,11 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
 
 /* Font untuk judul bergaya editorial */
 .font-display {
