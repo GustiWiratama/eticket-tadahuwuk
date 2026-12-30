@@ -658,6 +658,31 @@
                             {{ $summary['jumlah_tiket'] }} tiket · {{ $summary['jumlah_dewasa'] }} dewasa + {{ $summary['jumlah_anak'] }} anak
                         </div>
 
+                        <div style="margin-bottom: 14px;">
+                            <div style="font-size: 12px; font-weight: 600; color: #13332b; margin-bottom: 8px;">
+                                Metode pembayaran <span style="color: #b42318;">*</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <button
+                                    type="button"
+                                    wire:click="$set('metode_pembayaran', 'cash')"
+                                    style="padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; background-color: {{ $metode_pembayaran === 'cash' ? '#eaf2ec' : '#ffffff' }}; border: 1.5px solid {{ $metode_pembayaran === 'cash' ? '#13332b' : '#ebe7df' }}; color: {{ $metode_pembayaran === 'cash' ? '#13332b' : '#5f6f69' }};"
+                                >
+                                    Cash
+                                </button>
+                                <button
+                                    type="button"
+                                    wire:click="$set('metode_pembayaran', 'qris')"
+                                    style="padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; background-color: {{ $metode_pembayaran === 'qris' ? '#eaf2ec' : '#ffffff' }}; border: 1.5px solid {{ $metode_pembayaran === 'qris' ? '#13332b' : '#ebe7df' }}; color: {{ $metode_pembayaran === 'qris' ? '#13332b' : '#5f6f69' }};"
+                                >
+                                    QRIS
+                                </button>
+                            </div>
+                            @error('metode_pembayaran')
+                                <div style="font-size: 11px; color: #b42318; margin-top: 6px;">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <p style="font-size: 11px; color: #75857f; line-height: 1.5; margin: 0 0 18px;">
                             Saat disimpan, seluruh pengunjung termasuk tiket gratis akan otomatis tercatat pada Data Tiket.
                         </p>

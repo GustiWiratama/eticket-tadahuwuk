@@ -73,6 +73,10 @@
                             <div style="color: #8c9893; font-size: 11px;">Total Bayar</div>
                             <div style="color: #13332b; font-weight: 600; margin-top: 2px;">Rp{{ number_format($detailModalData['total_biaya'], 0, ',', '.') }}</div>
                         </div>
+                        <div>
+                            <div style="color: #8c9893; font-size: 11px;">Metode Pembayaran</div>
+                            <div style="color: #13332b; font-weight: 600; margin-top: 2px;">{{ $detailModalData['metode'] ?? '-' }}</div>
+                        </div>
                     </div>
                 </div>
 

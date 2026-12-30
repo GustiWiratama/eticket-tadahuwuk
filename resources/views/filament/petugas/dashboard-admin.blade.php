@@ -54,11 +54,11 @@
             {{-- Card 1 --}}
             <div style="background-color: #ffffff; border: 1px solid #ebe7df; border-radius: 14px; padding: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <span style="font-size: 12px; color: #5f6f69;">Pengunjung sudah scan masuk</span>
+                    <span style="font-size: 12px; color: #5f6f69;">Pengunjung sudah masuk</span>
                     <x-heroicon-o-user-group style="width: 17px; height: 17px; color: #826b31;" />
                 </div>
                 <div style="display: flex; align-items: baseline; gap: 6px;">
-                    <span style="font-family: 'Lora', serif; font-size: 32px; font-weight: 600; color: #13332b;">{{ number_format($stats['sudah_scan'], 0, ',', '.') }}</span>
+                    <span style="font-family: 'Lora', serif; font-size: 32px; font-weight: 600; color: #13332b;">{{ number_format($stats['sudah_masuk'], 0, ',', '.') }}</span>
                     <span style="font-size: 12px; color: #75857f;">orang</span>
                 </div>
             </div>
@@ -66,11 +66,11 @@
             {{-- Card 2 --}}
             <div style="background-color: #ffffff; border: 1px solid #ebe7df; border-radius: 14px; padding: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <span style="font-size: 12px; color: #5f6f69;">Pengunjung belum scan masuk</span>
+                    <span style="font-size: 12px; color: #5f6f69;">Pengunjung belum masuk</span>
                     <x-heroicon-o-clock style="width: 17px; height: 17px; color: #826b31;" />
                 </div>
                 <div style="display: flex; align-items: baseline; gap: 6px;">
-                    <span style="font-family: 'Lora', serif; font-size: 32px; font-weight: 600; color: #13332b;">{{ number_format($stats['belum_scan'], 0, ',', '.') }}</span>
+                    <span style="font-family: 'Lora', serif; font-size: 32px; font-weight: 600; color: #13332b;">{{ number_format($stats['belum_masuk'], 0, ',', '.') }}</span>
                     <span style="font-size: 12px; color: #75857f;">orang</span>
                 </div>
             </div>
@@ -116,7 +116,7 @@
                 <p style="font-size: 12.5px; color: #6c7c76; margin: 0 0 18px; line-height: 1.55;">
                     Gunakan kode pada e-tiket yang telah anda dapatkan. Pastikan seluruh karakter sesuai sebelum memvalidasi.
                 </p>
-
+ 
                 <form wire:submit="validasiTiket">
                     <label style="display: block; font-size: 11px; font-weight: 600; color: #13332b; margin-bottom: 6px;">
                         Kode Tiket
@@ -166,14 +166,14 @@
                         Kepadatan pengunjung
                     </h2>
                     <div style="font-size: 12.5px; color: #6c7c76; margin-bottom: 18px;">
-                        Jumlah pengunjung di area
+                        Estimasi Jumlah Pengunjung di Area Wisata
                     </div>
 
                     <div style="display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px;">
                         <span style="font-family: 'Lora', serif; font-size: 28px; font-weight: 600; color: #13332b;">
                             {{ number_format($kepadatan['jumlah'], 0, ',', '.') }}
                         </span>
-                        <span style="font-size: 12.5px; color: #6c7c76;">orang diperkirakan berada area</span>
+                        <span style="font-size: 12.5px; color: #6c7c76;">orang diperkirakan berada di area</span>
                     </div>
 
                     <div style="font-family: 'Lora', serif; font-size: 32px; font-weight: 600; color: #13332b; line-height: 1.15;">
@@ -241,14 +241,15 @@
                 <table style="width: 100%; min-width: 1020px; table-layout: fixed; border-collapse: collapse; text-align: left; font-size: 12px;">
                     <thead>
                         <tr style="border-bottom: 1px solid #f0ede6; color: #75857f; font-size: 11px;">
-                            <th style="padding: 12px 8px; font-weight: 500; width: 12%;">Kode Tiket</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 17%;">Nama Pengunjung</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 16%;">Tanggal &amp; Jam Mesen Tiket</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Jumlah Tiket</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Total Bayar</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Waktu Masuk</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 10%;">Kode Tiket</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 16%;">Nama Pengunjung</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 15%;">Tanggal &amp; Jam Pesan Tiket</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 9%; text-align: center;">Jumlah Pengunjung</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 10%; text-align: center;">Total Bayar</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 10%; text-align: center;">Metode Pembayaran</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 10%; text-align: center;">Waktu Masuk</th>
                             <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Status Kehadiran</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Detail</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 9%; text-align: center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -265,10 +266,28 @@
                                     {{ $row['waktu_pesan'] }}
                                 </td>
                                 <td style="padding: 14px 8px; color: #13332b; text-align: center; white-space: nowrap;">
-                                    {{ $row['jumlah'] }} tiket
+                                    {{ $row['jumlah'] }} orang
                                 </td>
                                 <td style="padding: 14px 8px; font-weight: 600; color: #13332b; text-align: center; white-space: nowrap;">
                                     Rp{{ number_format($row['total'], 0, ',', '.') }}
+                                </td>
+                                <td style="padding: 14px 8px; text-align: center; white-space: nowrap;">
+                                    @php $metodeLabel = $row['metode'] ?? '-'; @endphp
+                                    @if($metodeLabel === 'Cash')
+                                        <span style="display: inline-flex; align-items: center; background-color: #eaf2ec; color: #1f6e43; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px;">
+                                            Cash
+                                        </span>
+                                    @elseif($metodeLabel === 'QRIS')
+                                        <span style="display: inline-flex; align-items: center; background-color: #eef2ff; color: #3730a3; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px;">
+                                            QRIS
+                                        </span>
+                                    @elseif($metodeLabel === '-')
+                                        <span style="color: #8c9893; font-size: 11px;">-</span>
+                                    @else
+                                        <span style="display: inline-flex; align-items: center; background-color: #f4f1ea; color: #5f6f69; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 9999px;">
+                                            {{ $metodeLabel }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td style="padding: 14px 8px; color: #5f6f69; text-align: center; white-space: nowrap;">
                                     {{ $row['waktu_masuk'] ?? '—' }}
@@ -308,7 +327,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" style="padding: 32px 16px; text-align: center; color: #75857f;">
+                                <td colspan="9" style="padding: 32px 16px; text-align: center; color: #75857f;">
                                     Belum ada data tiket pada kategori ini hari ini.
                                 </td>
                             </tr>
@@ -360,7 +379,7 @@
         {{-- CATATAN KAKI --}}
         <div style="display: flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 11px; color: #75857f;">
             <x-heroicon-o-information-circle style="width: 14px; height: 14px; flex-shrink: 0;" />
-            <span>Tiket aktif mencakup tiket sudah scan dan belum scan. Tiket kadaluarsa tidak dapat digunakan untuk masuk.</span>
+            <span>Tiket aktif mencakup tiket sudah masuk dan belum masuk. Tiket kadaluarsa tidak dapat digunakan untuk masuk.</span>
         </div>
 
         {{-- ================================================================= --}}
@@ -407,6 +426,12 @@
                                 {{ $ticketDetail['jumlah_tiket'] }} tiket · Rp{{ number_format($ticketDetail['total_bayar'], 0, ',', '.') }}
                             </div>
                         </div>
+                        <div>
+                            <div style="font-size: 10.5px; color: #75857f;">Metode Pembayaran</div>
+                            <div style="font-size: 13px; font-weight: 600; color: #13332b;">
+                                {{ $ticketDetail['metode'] ?? '-' }}
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Pemesan Utama --}}
@@ -416,11 +441,11 @@
                         </div>
                         @php $isCheckedMain = in_array($pemesan['id_detail'], $selectedDetails, true); @endphp
                         <div
-                            @if(! $pemesan['sudah_scan']) wire:click="toggleDetail({{ $pemesan['id_detail'] }})" @endif
-                            style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid {{ $isCheckedMain ? '#13332b' : '#ebe7df' }}; border-radius: 10px; background-color: {{ $pemesan['sudah_scan'] ? '#f9f8f5' : '#ffffff' }}; cursor: {{ $pemesan['sudah_scan'] ? 'default' : 'pointer' }};"
+                            @if(! $pemesan['sudah_masuk']) wire:click="toggleDetail({{ $pemesan['id_detail'] }})" @endif
+                            style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid {{ $isCheckedMain ? '#13332b' : '#ebe7df' }}; border-radius: 10px; background-color: {{ $pemesan['sudah_masuk'] ? '#f9f8f5' : '#ffffff' }}; cursor: {{ $pemesan['sudah_masuk'] ? 'default' : 'pointer' }};"
                         >
                             <div style="display: flex; align-items: center; gap: 12px;">
-                                <input type="checkbox" @checked($pemesan['sudah_scan'] || $isCheckedMain) @disabled($pemesan['sudah_scan']) style="width: 16px; height: 16px; accent-color: #13332b;">
+                                <input type="checkbox" @checked($pemesan['sudah_masuk'] || $isCheckedMain) @disabled($pemesan['sudah_masuk']) style="width: 16px; height: 16px; accent-color: #13332b;">
                                 <div>
                                     <div style="font-size: 13px; font-weight: 600; color: #13332b;">{{ $pemesan['nama'] }}</div>
                                     <div style="font-size: 11px; color: #75857f; margin-top: 2px;">
@@ -431,7 +456,7 @@
                             </div>
 
                             <div style="text-align: right;">
-                                @if($pemesan['sudah_scan'])
+                                @if($pemesan['sudah_masuk'])
                                     <span style="display: inline-block; background-color: #e6f4ec; color: #1f6e43; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 9999px;">Sudah Masuk</span>
                                     <div style="font-size: 10px; color: #75857f; margin-top: 3px;">{{ $pemesan['waktu_masuk'] }}</div>
                                 @else
@@ -451,11 +476,11 @@
                                 @foreach($ticketDetail['rombongan'] as $anggota)
                                     @php $isChecked = in_array($anggota['id_detail'], $selectedDetails, true); @endphp
                                     <div
-                                        @if(! $anggota['sudah_scan']) wire:click="toggleDetail({{ $anggota['id_detail'] }})" @endif
-                                        style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border: 1.5px solid {{ $isChecked ? '#13332b' : '#ebe7df' }}; border-radius: 10px; background-color: {{ $anggota['sudah_scan'] ? '#f9f8f5' : '#ffffff' }}; cursor: {{ $anggota['sudah_scan'] ? 'default' : 'pointer' }};"
+                                        @if(! $anggota['sudah_masuk']) wire:click="toggleDetail({{ $anggota['id_detail'] }})" @endif
+                                        style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border: 1.5px solid {{ $isChecked ? '#13332b' : '#ebe7df' }}; border-radius: 10px; background-color: {{ $anggota['sudah_masuk'] ? '#f9f8f5' : '#ffffff' }}; cursor: {{ $anggota['sudah_masuk'] ? 'default' : 'pointer' }};"
                                     >
                                         <div style="display: flex; align-items: center; gap: 12px;">
-                                            <input type="checkbox" @checked($anggota['sudah_scan'] || $isChecked) @disabled($anggota['sudah_scan']) style="width: 16px; height: 16px; accent-color: #13332b;">
+                                            <input type="checkbox" @checked($anggota['sudah_masuk'] || $isChecked) @disabled($anggota['sudah_masuk']) style="width: 16px; height: 16px; accent-color: #13332b;">
                                             <div>
                                                 <div style="font-size: 13px; font-weight: 600; color: #13332b;">
                                                     {{ $anggota['nama'] }}
@@ -470,7 +495,7 @@
                                         </div>
 
                                         <div style="text-align: right;">
-                                            @if($anggota['sudah_scan'])
+                                            @if($anggota['sudah_masuk'])
                                                 <span style="display: inline-block; background-color: #e6f4ec; color: #1f6e43; font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 9999px;">Sudah Masuk</span>
                                                 <div style="font-size: 10px; color: #75857f; margin-top: 3px;">{{ $anggota['waktu_masuk'] }}</div>
                                             @else
@@ -593,6 +618,10 @@
                                 <div>
                                     <div style="color: #8c9893; font-size: 11px;">Total Bayar</div>
                                     <div style="color: #13332b; font-weight: 600; margin-top: 2px;">Rp{{ number_format($detailModalData['total_biaya'], 0, ',', '.') }}</div>
+                                </div>
+                                <div>
+                                    <div style="color: #8c9893; font-size: 11px;">Metode Pembayaran</div>
+                                    <div style="color: #13332b; font-weight: 600; margin-top: 2px;">{{ $detailModalData['metode'] ?? '-' }}</div>
                                 </div>
                             </div>
                         </div>

@@ -127,14 +127,15 @@
                 <table style="width: 100%; min-width: 1020px; table-layout: fixed; border-collapse: collapse; text-align: left; font-size: 12px;">
                     <thead>
                         <tr style="border-bottom: 1px solid #f0ede6; color: #75857f; font-size: 11px;">
-                            <th style="padding: 12px 8px; font-weight: 500; width: 12%;">Kode Tiket</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 17%;">Nama Pengunjung</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 16%;">Tanggal &amp; Jam Mesen Tiket</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Jumlah Tiket</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Total Bayar</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Waktu Masuk</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 10%;">Kode Tiket</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 16%;">Nama Pengunjung</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 15%;">Tanggal &amp; Jam Pesan Tiket</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 9%; text-align: center;">Jumlah Pengunjung</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 10%; text-align: center;">Total Bayar</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 10%; text-align: center;">Metode Pembayaran</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 10%; text-align: center;">Waktu Masuk</th>
                             <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Status Kehadiran</th>
-                            <th style="padding: 12px 8px; font-weight: 500; width: 11%; text-align: center;">Detail</th>
+                            <th style="padding: 12px 8px; font-weight: 500; width: 9%; text-align: center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -151,10 +152,28 @@
                                     {{ \Carbon\Carbon::parse($row['tanggal'])->translatedFormat('d M Y') }} · {{ $row['waktu_pesan'] }}
                                 </td>
                                 <td style="padding: 14px 8px; color: #13332b; text-align: center; white-space: nowrap;">
-                                    {{ $row['jumlah'] }} tiket
+                                    {{ $row['jumlah'] }} orang
                                 </td>
                                 <td style="padding: 14px 8px; font-weight: 600; color: #13332b; text-align: center; white-space: nowrap;">
                                     Rp{{ number_format($row['total'], 0, ',', '.') }}
+                                </td>
+                                <td style="padding: 14px 8px; text-align: center; white-space: nowrap;">
+                                    @php $metodeLabel = $row['metode'] ?? '-'; @endphp
+                                    @if($metodeLabel === 'Cash')
+                                        <span style="display: inline-flex; align-items: center; background-color: #eaf2ec; color: #1f6e43; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px;">
+                                            Cash
+                                        </span>
+                                    @elseif($metodeLabel === 'QRIS')
+                                        <span style="display: inline-flex; align-items: center; background-color: #eef2ff; color: #3730a3; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px;">
+                                            QRIS
+                                        </span>
+                                    @elseif($metodeLabel === '-')
+                                        <span style="color: #8c9893; font-size: 11px;">-</span>
+                                    @else
+                                        <span style="display: inline-flex; align-items: center; background-color: #f4f1ea; color: #5f6f69; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 9999px;">
+                                            {{ $metodeLabel }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td style="padding: 14px 8px; color: #5f6f69; text-align: center; white-space: nowrap;">
                                     {{ $row['waktu_masuk'] ?? '—' }}
@@ -194,7 +213,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" style="padding: 32px 16px; text-align: center; color: #75857f;">
+                                <td colspan="9" style="padding: 32px 16px; text-align: center; color: #75857f;">
                                     Tidak ada data tiket yang sesuai dengan filter saat ini.
                                 </td>
                             </tr>
@@ -244,7 +263,7 @@
         {{-- CATATAN KAKI --}}
         <div style="display: flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 11px; color: #75857f;">
             <x-heroicon-o-information-circle style="width: 14px; height: 14px; flex-shrink: 0;" />
-            <span>Tiket aktif mencakup tiket sudah scan dan belum scan. Tiket kadaluarsa tidak dapat digunakan untuk masuk.</span>
+            <span>Tiket aktif mencakup tiket sudah masuk dan belum masuk. Tiket kadaluarsa tidak dapat digunakan untuk masuk.</span>
         </div>
         @include('filament.petugas.partials.modal-detail-tiket')
     </div>
